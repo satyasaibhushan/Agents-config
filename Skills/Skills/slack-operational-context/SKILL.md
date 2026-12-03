@@ -29,7 +29,7 @@ read, report that gap rather than infer it. Slack is supporting evidence;
 verify deployment, runtime, or ticket state at its authoritative source
 before claiming success or recovery.
 
-Keep stable channel routing and read rules in this skill. Keep task findings in the
+Keep stable channel routing and read rules in this skill. For PR raising (`#pr-raising`) and deployment merge threads (`#cmc-deployments-team`), use `merge-train`. Keep task findings in the
 task's chat with source links and timestamps. Do not retain message histories,
 email bodies, credentials, or personal data in this repository. These rules
 authorize reads only, not posting, reactions, commands, environment changes,

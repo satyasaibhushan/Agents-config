@@ -5,9 +5,12 @@ description: Search New Relic logs, discover matching services, count errors, an
 
 # New Relic Log Search
 
-Use New Relic account_id `3393970` by default.
+Use New Relic `account_id` `3393970` by default.
 
-For project-specific log requests, first discover matching services instead of assuming the service name.
+## 1. Discover services and environments first
+
+Never assume the service or env name. Discover matching `service`, `app`, or
+`entity.name` values first, and include all matching variants:
 
 ```sql
 SELECT count(*)
@@ -18,24 +21,37 @@ FACET service, app, entity.name, env
 LIMIT MAX
 ```
 
-Match the user's project name against discovered `service`, `app`, or `entity.name` values. If multiple obvious variants match, include all of them.
+For production logs, inspect the matched service's `env` values first. Treat
+production as `env LIKE 'prod%'` unless discovery shows another convention.
 
-For production logs, inspect env values for the matched services first. Treat production as `env LIKE 'prod%'` unless discovery shows a different convention.
+## 2. Search across all replicas and formats
 
-Search every replica and revision relevant to the window. Absence from one worker's log stream is not absence, and queue depth zero does not prove completion. Facet by task, container, host, or revision fields when they are available.
+- Search every replica, task, container, host, and revision in the window
+  (facet by those fields when present). Absence from one worker's logs is not
+  absence, and queue depth zero does not prove completion.
+- Before concluding an identifier has no matches, search its literal form, its
+  URL-encoded form, and a distinctive fragment. Verify the full identifier or
+  corroborate the account ID before treating a fragment match as identity.
+  A shared IP alone does not establish identity. Exhaust these telemetry
+  checks before asking for browser evidence.
+- Structured logs often store text in attributes rather than `message`, so
+  query attribute fields directly (for example `filter_keys IS NOT NULL`).
+  A log line from a fallback path does not by itself confirm a leak.
 
-Before concluding an identifier has no matches, search its literal and URL-encoded forms, then a distinctive fragment. Before using a fragment match for identity, verify the full identifier or independently corroborate its account ID. Derive stable account IDs from those verified records and correlate a bounded time window using those IDs. A shared IP alone does not establish identity. Exhaust these telemetry checks before asking for browser evidence.
+## 3. Extract and deduplicate errors
 
-Before proposing a code or provider-endpoint change, extract the exact exception class, HTTP status, message, and provider response. Keep missing evidence explicit instead of inferring it from a wrapper exception.
-
-Structured logs often keep their text in attributes rather than `message`, so match the attribute fields (for example `filter_keys IS NOT NULL`). Logs UI links drop filters: share the NRQL with the message ID. A log line from a fallback path does not by itself confirm a leak.
-
-For CMC production shell access, use the established Copilot/ECS workflow. Do not suggest Kubernetes unless the user explicitly identifies Kubernetes.
-
-For error logs, use this filter:
+Filter error logs with:
 
 ```sql
 level IN ('error', 'ERROR', 'Error')
 ```
 
-For deduplicated errors, group by message or log pattern, then normalize volatile values like timestamps, request IDs, UUIDs, memory addresses, parser object IDs, numeric offsets, and generated IDs.
+- Before proposing a code or provider-endpoint fix, extract the exact
+  exception class, HTTP status, message, and provider response. State missing
+  evidence explicitly rather than inferring from a wrapper exception.
+- For deduplicated error summaries, group by message or pattern after
+  normalizing volatile tokens (timestamps, request IDs, UUIDs, memory
+  addresses, parser object IDs, numeric offsets, generated IDs).
+- New Relic Logs UI links drop filters: share the exact NRQL plus message ID.
+- For CMC production shell access, use the established Copilot/ECS workflow.
+  Do not suggest Kubernetes unless the user explicitly names Kubernetes.

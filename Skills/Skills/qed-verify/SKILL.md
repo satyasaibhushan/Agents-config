@@ -55,6 +55,7 @@ A single claim is a one-entry file, or `pnpm --dir ~/Code/Personal/QED qed run -
 - `final-page.aria.yml` in the run directory is the last page as text. Read it, not the video, to see what the app showed.
 - To debug an inconclusive claim, rerun it once with `"trace": true` (or `--trace`) and open `trace.zip` with
   `npx playwright show-trace`. Traces slow runs, so leave them off for normal runs. They hold session cookies, so never attach one.
+- Keyboard-navigation flows that require `Tab` / `Shift+Tab` focus stepping may return `inconclusive` in QED; verify those through `nook-browser` or T3 `preview_*` instead of looping retries.
 - Never edit the feature map, routes or hints to make a claim pass.
 
 ## Evidence for a PR or ticket

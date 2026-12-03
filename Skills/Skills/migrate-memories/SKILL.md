@@ -20,7 +20,10 @@ on and every leftover file:
   index of the others).
 - Codex: `~/.codex/memories/`. `MEMORY.md` and `memory_summary.md` hold the
   consolidated set; `raw_memories.md` and `rollout_summaries/` are their
-  inputs, read them only to resolve something unclear.
+  inputs, read them only to resolve something unclear. Hidden directories
+  (`.git`, `.codex-baseline`) and `skysight` logs are ignored automatically.
+- Run this per host (`mac`, `vmockbox`, `devbox`) when clearing drift across
+  machines.
 
 Nothing listed means nothing to migrate; go to step 4.
 
