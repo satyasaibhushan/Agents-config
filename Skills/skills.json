@@ -46,6 +46,11 @@
     "zoom-out": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]},
     "kairo-health-semantic-layer": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin"]},
     "migrate-memories": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin"]},
-    "qed-verify": {"profiles": ["mac-admin", "vmockbox-admin"]}
+    "qed-verify": {"profiles": ["mac-admin", "vmockbox-admin"]},
+    "cloud9-copilot-ops": {"profiles": ["mac-admin"]},
+    "nook-browser": {"profiles": ["mac-admin"]},
+    "inbox-triage": {"profiles": ["mac-admin", "vmockbox-admin", "devbox-admin"]},
+    "hindsight-triage": {"profiles": ["mac-admin"]},
+    "merge-train": {"profiles": ["mac-admin", "vmockbox-admin", "devbox-admin"]}
   }
 }
