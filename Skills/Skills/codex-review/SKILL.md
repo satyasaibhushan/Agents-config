@@ -5,6 +5,8 @@ description: Ask Codex CLI with its configured model for an independent code rev
 
 # Codex Review
 
+In T3 Code, prefer `delegate_task` (`providerInstanceId: "codex"`, `role: "review"`, model `gpt-6.2-sol` or `gpt-6.2-astra`) over shelling out to `codex review`. Use the CLI workflow below when running standalone Claude Code outside T3.
+
 Use Codex as an independent reviewer when the user wants a second-pass review or when a change is broad enough that another agent's perspective is useful.
 
 Prefer Claude's normal review process for small local checks. Do not delegate review just to avoid reading the code yourself. Treat Codex's output as evidence, not authority.

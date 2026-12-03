@@ -16,19 +16,28 @@ left and every check is green, without letting the PR grow.
 2. If Copilot has neither reviewed nor been requested, start it:
    `gh pr edit <url> --add-reviewer Copilot`. If that fails, use the API:
    `gh api --method POST repos/<owner>/<repo>/pulls/<n>/requested_reviewers -f 'reviewers[]=copilot-pull-request-reviewer[bot]'`
-3. Wait for the review to land. Poll roughly every minute; Copilot usually
-   takes a few. Do not touch the branch while waiting.
-4. When the review arrives, act only on comments and checks newer than the
-   latest push. Verify every bot finding against the source before changing
-   code. Fix real findings and CI failures; distinguish repository failures
-   from infrastructure flakes and retrigger flakes instead of "fixing" them.
+3. Handle any existing unresolved comments or failed checks first, then wait
+   for the next review or check completion:
+   - **In T3 Code:** call `watch_pull_request` (with `until: "checks"` when
+     handing back, or `until: "merged"` when also asked to merge) and end the
+     turn. T3 wakes you on new comments, reviews, check results, or conflicts.
+     Never use `sleep` loops or `gh pr checks --watch`.
+   - **Outside T3:** do not loop in `sleep`; report that Copilot and checks
+     are running or re-check once when woken.
+4. When a wake or review arrives, act only on comments and checks newer than
+   the latest push. Verify every bot finding against the source before
+   changing code. Fix real findings and CI failures; distinguish repository
+   failures from infrastructure flakes or pre-existing `uat` base failures and
+   retrigger flakes instead of "fixing" them.
 5. If a finding is not worth addressing, reply with a written reason and
    resolve the thread. Replies are team-visible: plain English, no AI
    references, no signatures.
 6. Push the fixes, re-request Copilot (same command as step 2 retriggers a
-   fresh review after new commits), and wait again.
-7. Repeat until Copilot has no unresolved actionable comments and all checks
-   pass. Then report: PR URL, checks green, review clear.
+   fresh review after new commits), and let the watch wake you again (do not
+   call `watch_pull_request` a second time on an already-watched PR).
+7. Repeat until Copilot has no unresolved actionable comments and all required
+   checks pass. Call `unwatch_pull_request` before handing back and report: PR
+   URL, checks green, review clear.
 
 A Copilot review overview that says "Approval recommended" means the review
 is clear: stop there. Low-severity findings, including ones listed under

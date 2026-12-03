@@ -5,6 +5,8 @@ description: Ask Codex CLI with its configured model to implement scoped code ch
 
 # Codex Implementation
 
+In T3 Code, prefer `delegate_task` (`providerInstanceId: "codex"`, model `gpt-6.2-sol` or `gpt-6.1-sol`, and `isolation: "worktree"`) over shelling out to `codex exec`. Use the CLI workflow below when running standalone Claude Code outside T3.
+
 Use Codex as a separate implementation agent for bounded code changes. Claude remains responsible for scoping the task, reviewing the diff, running or checking verification, and explaining the final result.
 
 Use this when the user asks for Codex or delegation, or when a bounded task would benefit from a parallel implementation agent producing a patch. Do not let Codex commit, push, deploy, or edit global config unless the user explicitly asked for that.

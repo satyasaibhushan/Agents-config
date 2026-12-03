@@ -86,6 +86,11 @@ needs headings to stay readable, it is probably too long.
 
 ## After filing
 
-Open a real PR rather than a draft so the review bots run. If the user also
-asked to babysit, continue with the babysit-pr skill. Otherwise reply with
-the PR URL and one line of status. Nothing else.
+Open a real PR rather than a draft so the review bots run. In T3 Code, link
+every created or updated PR with `link_pull_request`. When you need a PR
+opened under another team member's identity so you can approve and merge it
+yourself (GitHub's no-self-merge rule), use the `merge-train` skill
+(`#pr-raising`) instead of opening it directly. For UAT PRs with failing
+checks, compare against `uat` baseline failures before treating them as
+regressions. If the user also asked to babysit, continue with the `babysit-pr`
+skill. Otherwise reply with the PR URL and one line of status. Nothing else.

@@ -5,7 +5,7 @@ description: Ask Codex CLI with its configured model to run local app verificati
 
 # Codex Computer Use
 
-Use Codex as a separate local verification agent when the task needs real UI interaction, screenshots, simulator/browser/device state, or an independent runtime check beyond Claude's current context.
+For web flows, prefer `nook-browser`, `qed-verify` (VMock UAT), or T3 `preview_*` before reaching for desktop computer use. Use Codex as a separate local verification agent when the task genuinely needs native desktop UI interaction, simulators, or an independent runtime check beyond browser MCP tools. In T3 Code, prefer `delegate_task` (`providerInstanceId: "codex"`) when available.
 
 Do not use this for ordinary code reading, typechecking, linting, or tests Claude can run directly. Launching apps, simulators, or browsers to verify the requested work is fine without asking; ask first only if the run could disrupt the user's environment (closing their apps, changing system settings, acting on real accounts or data).
 

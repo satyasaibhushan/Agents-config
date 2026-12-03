@@ -4,4 +4,4 @@ description: A relentless interview to sharpen a plan or design, which also crea
 disable-model-invocation: true
 ---
 
-Call the Skill tool twice, for "grilling" and "domain-modeling".
+Follow both the `grilling` and `domain-modeling` skills together: run a relentless round-by-round design-tree interview and capture ADRs and domain glossary terms as decisions settle.

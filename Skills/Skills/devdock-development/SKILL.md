@@ -35,6 +35,12 @@ After a second pod loss or eviction in a session, stop retrying. Read pod termin
 
 Before `start` or `build_start`, confirm required environment files exist on the execution machine without printing their contents. Linking machines does not copy configuration. If requirements or Dockerfiles changed since the deployed image, use `build_start` rather than `start`; observe the existing restart and shared-state approval rules.
 
+### Replica caveats
+
+- A newly created replica worktree does not inherit the parent checkout's `.env`; confirm or sync `.env` inside the replica worktree before starting.
+- When `replica_create` uses `ownImage`, check `operation_status` or build logs before calling `devdock_wait`; an immediate `STOPPED` status does not mean no build is in flight, so do not trigger a duplicate `build_start`.
+- For PHP/Apache replicas, if the replica alias ingress rewrites `/<replica-id>/` to `/<parent-path>/` while Apache aliases only `/<replica-id>`, external URLs can return Apache 404. Check `VMOCK_OPS_APP_NAME` / Apache `Alias` directives and verify in-pod against `localhost` before blaming application code.
+
 ## Machines
 
 DevDock may be linked across machines, such as the laptop and a Linux workspace. `instances` lists them with their online and auth status. Every tool takes an optional `instance` UUID; omit it for the machine the MCP runs on. Each machine has its own checkout, and linking copies no code or `.env` files: a deploy or start builds from the target machine's checkout.

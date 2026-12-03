@@ -96,6 +96,7 @@ SKILL_AGENTS = {
 # Agent-managed skills that must never be treated as drift (see Skills/README.md).
 SKILL_IGNORE = {
     "codex": {"codex-primary-runtime"},
+    "claude-code": {"synced"},
 }
 CODEX_SKILL_FRONTMATTER_KEYS = {
     "allowed-tools", "description", "license", "metadata", "name",
@@ -2000,10 +2001,15 @@ def memory_leftovers(home):
     files = sorted(home.glob(".claude/projects/*/memory/*"))
     # Codex versions each memory store (memories, memories_v2, ...). Skysight
     # is Chronicle's screen-activity log, kept on purpose, not agent memory.
+    # Skip hidden metadata directories such as .git and .codex-baseline.
     for codex in sorted(home.glob(".codex/memories*")):
         if codex.is_dir():
-            files += sorted(p for p in codex.rglob("*") if p.is_file()
-                            and "skysight" not in p.relative_to(codex).parts)
+            files += sorted(
+                p for p in codex.rglob("*")
+                if p.is_file()
+                and "skysight" not in p.relative_to(codex).parts
+                and not any(part.startswith(".") for part in p.relative_to(codex).parts)
+            )
     return [p for p in files if p.is_file()]
 
 

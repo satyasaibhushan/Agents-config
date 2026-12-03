@@ -4,4 +4,4 @@ description: A relentless interview to sharpen a plan or design.
 disable-model-invocation: true
 ---
 
-Call the Skill tool with "grilling".
+Follow the `grilling` skill to run a relentless, round-by-round design-tree interview until every open decision is resolved.

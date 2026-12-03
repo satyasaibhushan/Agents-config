@@ -1380,12 +1380,21 @@ class MemoryTest(ApplyTestCase):
         versioned = self.write(".codex/memories_v2/memory_summary.md", "z\n")
         activity = self.write(
             ".codex/memories/extensions/skysight/resources/window.md", "w\n")
+        git_obj = self.write(".codex/memories/.git/objects/00/deadbeef", "g\n")
+        baseline = self.write(
+            ".codex/memories/.codex-baseline/.git/codex-baseline.lock", "b\n")
         result = self.run_apply("plan")
-        self.assertNotIn(str(activity), result.stdout)
+        for ignored in (activity, git_obj, baseline):
+            self.assertNotIn(str(ignored), result.stdout)
         self.assertIn("migrate-memories", result.stdout)
         for path in (note, summary, versioned):
             self.assertIn(str(path), result.stdout)
             self.assertTrue(path.exists())
+
+    def test_claude_synced_skills_bucket_is_ignored(self):
+        self.write(".claude/skills/synced/bucket/SKILL.md", "x\n")
+        items, _ = self.apply.plan_skills(self.home, {}, {"name": "test"})
+        self.assertNotIn("synced", items)
 
     def test_second_backup_in_one_run_keeps_the_original(self):
         path = self.write(".codex/config.toml", "original\n")
