@@ -22,7 +22,7 @@ profiles:
     mode: read-write
     code_root: ~/Code
     git_email: satyasaibhushan@gmail.com
-    fragments: [base.md, mac.md, hindsight.md, decisions.md]
+    fragments: [base.md, mac.md, models.md, hindsight.md, decisions.md]
     mcps: default-allow
     skills: default-allow
     skill_clients: [claude-code, codex, cursor, antigravity]
@@ -31,7 +31,7 @@ profiles:
     mode: read-write
     code_root: /srv/Code
     git_email: satyasaibhushan@gmail.com
-    fragments: [base.md, devbox.md, hindsight.md]
+    fragments: [base.md, devbox.md, models.md, hindsight.md]
     mcps: default-allow
     skills: default-allow
   vmockbox-admin:
@@ -39,7 +39,7 @@ profiles:
     mode: read-write
     code_root: ~/Code
     git_email: satyasaibhushan@gmail.com
-    fragments: [base.md, vmockbox.md, hindsight.md, decisions.md]
+    fragments: [base.md, vmockbox.md, models.md, hindsight.md, decisions.md]
     mcps: default-allow
     skills: default-allow
   devbox-agent:

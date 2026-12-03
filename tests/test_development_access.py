@@ -46,6 +46,24 @@ def test_development_apply_preserves_other_settings(tmp_path):
         assert profile['filesystem'][str(tmp_path / 'Agents') + '/' + glob] == 'deny'
         assert permissions['deny'].count(f'Read(//{glob})') == 1
         assert permissions['deny'].count(f'Edit(//{glob})') == 1
+        assert settings['sandbox']['filesystem']['denyRead'].count(glob) == 1
+    for glob in policy['deny_read']:
+        assert settings['sandbox']['filesystem']['denyRead'].count(glob) == 1
+    assert 'mcp__devdock-devbox' in permissions['allow']
+    assert 'mcp__devdock-vmockbox' not in permissions['allow']
+
+
+def test_development_apply_supports_vmockbox_admin(tmp_path):
+    (tmp_path / '.config/agents-config').mkdir(parents=True)
+    (tmp_path / '.config/agents-config/config.json').write_text('{"profile":"vmockbox-admin"}')
+    (tmp_path / '.codex').mkdir()
+    (tmp_path / '.codex/config.toml').write_text('model = "existing"\n')
+    script = Path(__file__).resolve().parents[1] / 'scripts/development-access.py'
+    subprocess.run([sys.executable, str(script)], env={**os.environ, 'HOME': str(tmp_path)}, check=True, capture_output=True)
+    settings = json.loads((tmp_path / '.claude/settings.json').read_text())
+    assert 'mcp__devdock-vmockbox' in settings['permissions']['allow']
+    assert 'mcp__devdock-devbox' not in settings['permissions']['allow']
+    assert '**/*.env' in settings['sandbox']['filesystem']['denyRead']
 
 
 def test_dotenv_globs_allow_only_example_templates(tmp_path):

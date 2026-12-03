@@ -22,6 +22,8 @@ def main():
     code_root = str(Path(profile['code_root']).expanduser())
     policy['directories'] = policy.pop('directories_by_profile', {}).get(profile_name, policy['directories'])
     policy['directories'] = [v.replace('${CODE_ROOT}', code_root).replace('${HOME}', str(home)) for v in policy['directories']]
+    profile_allows = policy.pop('allow_by_profile', {}).get(profile_name, [])
+    policy['allow'] = list(dict.fromkeys(policy['allow'] + profile_allows))
     shared_workflows = root.parent / 'Workflows'
     if profile['platform'] == 'linux' and shared_workflows.is_dir():
         policy['directories'].append(str(shared_workflows))
@@ -47,6 +49,12 @@ def main():
     deny_rules += ['Edit(//'+glob+')' for glob in policy['deny_read_and_edit']]
     existing_denies = [rule for rule in permissions.get('deny', []) if rule != 'Read(//**/.env*)']
     permissions['deny'] = list(dict.fromkeys(existing_denies + deny_rules))
+    # Mirror the same read-deny globs into Claude Code's sandbox filesystem denyRead
+    # so shell tools (grep, cat, cp, kubectl cp) cannot bypass Read() denies.
+    sandbox = settings.setdefault('sandbox', {})
+    sandbox_fs = sandbox.setdefault('filesystem', {})
+    sandbox_deny_read = [glob for glob in sandbox_fs.get('denyRead', []) if glob != '**/.env*']
+    sandbox_fs['denyRead'] = list(dict.fromkeys(sandbox_deny_read + read_globs))
     write(path, json.dumps(settings, indent=2)+'\n')
     path = home / '.codex/config.toml'
     content = path.read_text() if path.exists() else ''

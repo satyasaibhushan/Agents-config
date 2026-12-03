@@ -1,7 +1,8 @@
 {
   "profiles": [
     "devbox-admin",
-    "devbox-agent"
+    "devbox-agent",
+    "vmockbox-admin"
   ],
   "directories": [
     "${CODE_ROOT}",
@@ -18,10 +19,22 @@
     "Bash(env-hosts *)",
     "Bash(env-set *)",
     "WebFetch",
-    "WebSearch",
-    "mcp__devdock-devbox",
-    "mcp__es-devbox"
+    "WebSearch"
   ],
+  "allow_by_profile": {
+    "devbox-admin": [
+      "mcp__devdock-devbox",
+      "mcp__es-devbox"
+    ],
+    "devbox-agent": [
+      "mcp__devdock-devbox",
+      "mcp__es-devbox"
+    ],
+    "vmockbox-admin": [
+      "mcp__devdock-vmockbox",
+      "mcp__es-devbox"
+    ]
+  },
   "deny_read": [
     "**/*.key",
     "**/*.pem",

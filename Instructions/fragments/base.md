@@ -65,6 +65,8 @@ that and say why.
 - Paste-ready ticket comments are short client-facing text with no internal
   framing. A screenshot is not verified status, and the issue key must match
   the one I asked about.
+- Draft ticket, Slack, and PR comments in chat for me to post. Post them
+  yourself only when I explicitly say post, send, or comment it.
 - UI proposals use rendered product components and complete task states. Check
   full-resolution captures for clipping and readability before publishing UX
   recommendations. Keep media assets separate from the document size budget.
@@ -75,7 +77,14 @@ that and say why.
 
 ## Threads started by Grok Bot assistants
 
-If a Grok Bot assistant started the thread or task, the launch message names the assistant, or that assistant launched it over MCP. If the launch message names no assistant, use `Groku`. When it finishes, or is blocked and needs input or approval, notify that assistant as the very last step by running exactly one webhook POST from the shell:
+Send this webhook only with positive evidence that a Grok Bot assistant started
+the thread or task: the launch message names a Grok assistant, or T3 thread
+metadata confirms a Grok assistant launched it over MCP. The T3 note "this
+message came through T3 Code's tools" alone does not make a thread Grok-started.
+Only for confirmed Grok launches that name no assistant, default to `Groku`.
+When a confirmed Grok thread finishes, or is blocked and needs input or
+approval, notify that assistant as the very last step by running exactly one
+webhook POST from the shell:
 
 ```sh
 . ~/.t3/thread-webhook.env && curl -s -o /dev/null -w "%{http_code}" -X POST "$GROK_WEBHOOK_URL" -H "Authorization: Bearer $GROK_WEBHOOK_KEY" -H "Content-Type: application/json" -d '{"environment":"<laptop or vmockbox>","bot":"<assistant name>","threadTitle":"<this thread title>","status":"done|needs_input|needs_approval","reason":"<one line>"}'
@@ -134,11 +143,13 @@ The file `~/.t3/thread-webhook.env` defines `GROK_WEBHOOK_URL` and `GROK_WEBHOOK
 - Before mutating an external object, prove its identity through the
   authoritative read path. Matching names or timestamps are not identity.
 - If I've asked for too much work at once, stop and say that clearly.
-- If computer use would help complete or verify the work, shell out to
-  Codex with its configured model for it. Before launching verification,
-  verify the child CLI's authentication. An authenticated T3 session does
-  not imply an authenticated CLI. If authentication fails, stop retrying
-  and report the blocker.
+- For web automation and internal web apps (Work Gmail, Cloud9, VMock admin),
+  use `nook` MCP (see the `nook-browser` skill); `gmail` MCP is personal Gmail
+  only. For VMock UAT UI verification, use `qed-verify`. For user-shared
+  browser sessions, use T3 `preview_*`. Reserve Codex CLI computer use for
+  native desktop apps when browser tools do not apply; verify the child CLI's
+  authentication first (an authenticated T3 session does not imply an
+  authenticated CLI) and stop if auth fails.
 - If `preview_resize` rejects a preset, use `mode: "freeform"` with explicit
   width and height, then check the viewport with `preview_evaluate`.
 - Use the `slate` skill for every standalone HTML report, lesson, document,
@@ -274,11 +285,13 @@ Read-only DB profiles such as `live.read` cannot `CREATE TEMPORARY TABLE`;
 inline lists with `IN (...)` or `UNION ALL SELECT`.
 
 New frontend repos replacing legacy ones: jobs-ui (admin) is
-`career-service-ui`, dashboard (student) is `candidate-dashboard-ui` (feature
-branches off `migration`), employer-ui is `org-ui`. Shared `@vmockinc/*`
-packages live in `ui-support`, pinned by consumers at a git SHA. Employer,
-org, CRM, and branding backend work is in `acs-org-management`; jobs in
-`acs-jobs-management`.
+`career-service-ui`, dashboard (student) is `candidate-dashboard-ui` (staging
+and feature branches off `master`), employer-ui is `org-ui`. Shared
+`@vmockinc/*` packages live in `ui-support`, pinned by consumers at a git SHA.
+Employer, org, CRM, and branding backend work is in `acs-org-management`; jobs
+in `acs-jobs-management`. For AWS Cloud9 Copilot env updates and staging
+deploys, use the `cloud9-copilot-ops` skill (`./update-env.sh`, never raw
+`aws s3 cp`).
 
 `.agents/scripts/` in some repos holds read-only debugging tools, each with
 `--help`. Check there before hand-writing an investigation. Globally
@@ -299,8 +312,8 @@ retained artifacts.
 Writes are the boundary. Read-only investigation is autonomous. Requested
 code edits and their normal repository sync need no second confirmation. Ask
 immediately before mutating live or shared state: data, infrastructure,
-feature flags, someone else's branch. Clean up test fixtures and feature
-flags after yourself.
+feature flags, Jira comments, Slack messages, or someone else's branch. Clean
+up test fixtures and feature flags after yourself.
 
 Before sending external email through Gmail or another mail connector, get explicit confirmation of the recipient, subject, and body or explicit authorization for that send, regardless of connector read-only or approval settings.
 
