@@ -54,6 +54,22 @@ Move a deployment only when the user asks for it on another machine:
 3. If the owner is unreachable, the move takes the claim over. Confirm with the user that the owner is really gone first; a laptop that is only offline may still be running it.
 4. Run `move`. A reachable owner stops its dev session and releases the claim; the deployment stays. A live session then starts on the target, with build + start when the commits differ. Pass `followUp` only to override that choice. Track the returned operation with `operation_status`.
 
+### Remote sign-in from the work laptop
+
+When DevDock OIDC (`localhost:8040`) or AWS PKCE (`localhost:8010`) login fails or expires on a remote Linux workspace (such as `vmockbox`), the sign-in must go through a browser on the initiating Mac because DevDock's linked-instance daemon (`syncSignIns()`) SSH-forwards Mac `localhost:<port>` to the remote host while a sign-in is pending.
+
+If the work laptop is linked and reachable (`t3_environment_links`), delegate a task to it (`delegate_task` with `target.environmentId`) to complete the sanctioned OAuth flow:
+
+1. Call `devdock_instances` on the work laptop and confirm the target remote peer (for example `sai-dev` / `vmockbox`) is **online**. The Mac daemon reconnects every 15 seconds; it only forwards callback ports while online.
+2. Confirm no local DevDock sign-in on the Mac is occupying ports `8010` or `8040`, which would block the forward.
+3. Run `devdock_aws_login` and/or `devdock_auth_login` with `instance: <remote-uuid>` from the laptop. This starts the callback server on the remote host without opening a browser and triggers the Mac daemon's SSH port forward.
+4. Poll `devdock_auth_status` with the same `instance` UUID until `awsLoginUrl` or `loginUrl` appears.
+5. Open that sign-in URL on the Mac through `nook` (`nook-browser` skill: pass a named `workspace` and `logins: "Work"`). Never sign out or revoke sessions in the `Work` space. Opening the URL on the remote host itself will not reach the callback listener.
+6. If the IdP prompts for MFA or user consent, call `nook` `handoff` and surface the link (or report the block if the user is away). Never bypass auth checks or copy tokens across machines.
+7. Poll `devdock_auth_status` with the `instance` UUID until AWS and OIDC both report `ok` (AWS login times out after 190 seconds; restart from step 3 if needed), then close the Nook tab.
+
+If no work laptop is reachable or the remote peer link is offline, report the auth block and stop.
+
 ## Sandboxes
 
 A sandbox is a per-ticket preview: only the ticket's PRs run in it, and every other service falls back to UAT-US. Each sandbox leases one namespace from a fixed pool, so its URLs come from that namespace's ingresses. The personal namespace `saibhushan` is listed as the default sandbox; keep using the ordinary tools above for it.
@@ -98,8 +114,9 @@ Nodes are up when `kubectl get nodes -l workload=development,type=gp` lists Read
 When verification is blocked by the off window:
 
 1. Tell the user it is blocked by environment hours and continue work that does not need pods.
-2. Only when the user decides it is really needed, they run `/manage-env start eks-uat-us` in #ops-manage-env. It is a Slack slash command, so posting that text as a message does not run it. It starts every environment node for everyone.
-3. When the work is done, remind the user to run `/manage-env stop eks-uat-us`. Whoever starts off-hours must stop it; missing that three times removes them from the channel. Do not ask for a stop when someone else started it.
+2. Only when the user explicitly authorizes off-hours restart **and** gives an end time or window, start `eks-uat-us` with a bounded window (`/manage-env start eks-uat-us until <time>` in IST, capped at the authorized time; see `slack-operational-context` for full `#ops-manage-env` commands and etiquette). Never target legacy `uat-us`.
+3. `/manage-env` is a Slack slash command, so posting it as a plain message via Slack MCP `slack_send_message` will not run it. Use a Slack-enabled agent only to read `#ops-manage-env` (`C03B0RDF3TN`) for active bookings, acknowledgements, and ASG results. When explicitly authorized to run the command yourself, invoke it in Slack Web via the linked work laptop's Nook browser (`Work` space -> `#ops-manage-env`), or have the user run it directly.
+4. When your work finishes early and you started `eks-uat-us`, check active bookings (`/manage-env uptime eks-uat-us` or `#ops-manage-env`) first: run `/manage-env stop eks-uat-us` if nobody else has an active booking, or `/manage-env uptime eks-uat-us cancel` if another teammate also holds a window so you only cancel yours. Never stop an environment someone else started.
 
 ## Routing and verification
 
