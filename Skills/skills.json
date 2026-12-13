@@ -24,7 +24,6 @@
     "file-pr": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]},
     "frontend-design": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]},
     "improve-codebase-architecture": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]},
-    "laravel-specialist": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]},
     "new-relic-log-search": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]},
     "slack-operational-context": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]},
     "slate": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]},

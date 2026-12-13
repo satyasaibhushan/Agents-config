@@ -41,7 +41,7 @@ Do not replace an entire agent-managed skills directory with one symlink.
 {
   "version": 1,
   "skills": {
-    "laravel-specialist": {
+    "frontend-design": {
       "clients": ["claude-code", "cursor"],
       "profiles": ["mac-admin", "devbox-admin", "devbox-agent"]
     }
