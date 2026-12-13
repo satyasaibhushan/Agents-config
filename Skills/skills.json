@@ -19,7 +19,6 @@
     "codebase-design": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]},
     "diagnosing-bugs": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]},
     "domain-modeling": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]},
-    "fastapi": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]},
     "grilling": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]},
     "handoff": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]},
     "file-pr": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]},
