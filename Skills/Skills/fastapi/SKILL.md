@@ -1,11 +1,11 @@
 ---
 name: fastapi
-description: FastAPI best practices and conventions. Use when working with FastAPI APIs, Pydantic models, dependencies, streaming responses including Server-Sent Events (SSE), and serving frontend apps. Keeps FastAPI code clean and up to date with the latest features and patterns.
+description: Build FastAPI endpoints, dependencies, Pydantic models, streams, and clients.
 ---
 
 # FastAPI
 
-Official FastAPI skill to write code with best practices, keeping up to date with new versions and features.
+Check the project's pinned version before using newer dependency scopes or router features.
 
 ## Quick Reference
 
@@ -99,7 +99,7 @@ CurrentUserDep = Annotated[dict, Depends(get_current_user)]
 
 @app.get("/items/")
 async def read_item(current_user: CurrentUserDep):
-    return {"message": "Hello World"}
+    return current_user
 ```
 
 ## Do not use Ellipsis for *path operations* or Pydantic models
@@ -164,6 +164,8 @@ Instead, declare a return type or response model. Pydantic will handle the data 
 When declaring routers, prefer to add router-level parameters like prefix, tags, and shared dependencies to the router itself instead of in `include_router()`.
 
 ```python
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, FastAPI
 
 app = FastAPI()
@@ -173,10 +175,12 @@ def get_current_user():
     return {"username": "johndoe"}
 
 
+CurrentUserDep = Annotated[dict, Depends(get_current_user)]
+
 router = APIRouter(
     prefix="/items",
     tags=["items"],
-    dependencies=[Depends(get_current_user)],
+    dependencies=[CurrentUserDep],
 )
 
 
@@ -242,11 +246,11 @@ See the [OpenTelemetry tutorial](https://fastapi.tiangolo.com/advanced/opentelem
 
 Use dependencies when the logic can't be declared in Pydantic validation, depends on external resources, needs cleanup with `yield`, or is shared across endpoints.
 
-Apply shared dependencies at the router level via `dependencies=[Depends(...)]`.
+Prefer a reusable `Annotated` dependency alias. Use it as a parameter type when the endpoint needs the value. When the dependency only needs to run, pass the alias in `dependencies=[CurrentUserDep]` on the app, router, `include_router()`, or path operation decorator.
 
 When concurrent dependency calls could exhaust a shared resource, use `Depends(max_concurrency=...)`. Read [dependency concurrency](references/dependencies.md#limit-dependency-concurrency) to choose the limit and share it across routes.
 
-See [the dependency injection reference](references/dependencies.md) for `yield` with `scope`, concurrency limits, and class dependencies.
+Use `Depends(get_pool, scope="lifespan")` to share a resource across requests. See [the dependency injection reference](references/dependencies.md) for context managers, scopes, concurrency limits, and class dependencies.
 
 ## Async vs Sync *path operations*
 

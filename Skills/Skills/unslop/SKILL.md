@@ -1,6 +1,6 @@
 ---
 name: unslop
-description: Cut AI tells from any writing. Must always apply.
+description: Edit drafts for plain, natural language and remove stock phrasing.
 ---
 
 # Unslop

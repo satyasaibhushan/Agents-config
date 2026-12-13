@@ -1,6 +1,6 @@
 ---
 name: laravel-specialist
-description: Build and debug Laravel 12+ and Lumen PHP applications, including creating Eloquent models and relationships, implementing Sanctum authentication, configuring Horizon queues, designing RESTful APIs with API resources, and building reactive interfaces with Livewire. Use when creating Laravel models, setting up queue workers, implementing Sanctum auth flows, building Livewire components, optimising Eloquent queries, or writing Pest/PHPUnit tests for Laravel features.
+description: Build or debug Laravel and Lumen apps, Eloquent queries, queues, and tests.
 license: MIT
 metadata:
   author: https://github.com/Jeffallan
@@ -11,6 +11,8 @@ metadata:
   role: specialist
   scope: implementation
   output-format: code
+  upstream-docs: https://laravel.com/docs
+  baseline: "Laravel 12, PHP 8.2"
   related-skills: fullstack-guardian, test-master, devops-engineer, security-reviewer
 ---
 
@@ -36,6 +38,7 @@ Load detailed guidance based on context:
 
 | Topic | Reference | Load When |
 |-------|-----------|-----------|
+| Official docs | https://laravel.com/docs | An API or behaviour not covered here; read the docs for the version the project pins |
 | Eloquent ORM | `references/eloquent.md` | Models, relationships, scopes, query optimization |
 | Routing & APIs | `references/routing.md` | Routes, controllers, middleware, API resources |
 | Queue System | `references/queues.md` | Jobs, workers, Horizon, failed jobs, batching |
