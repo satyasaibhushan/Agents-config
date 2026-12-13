@@ -60,6 +60,10 @@ case "${OSTYPE:-}" in
 esac
 
 open-repo-url() {
+  case "$-" in
+    *i*) ;;
+    *) printf '%s\n' "$1"; return ;;
+  esac
   if [ "$(uname -s)" = Darwin ]; then
     case "${browser:-}" in
       "") open "$1" ;;

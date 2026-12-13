@@ -252,8 +252,8 @@ Work repos (`~/Code/backend/`, `~/Code/frontend/`):
 - New task: checkout primary, `git-reset-branch upstream <primary>`, branch.
   Ticket branch = the ticket key (`SULF-1234`), commit message starts with it.
   Otherwise a short name.
-- `git-uat` PRs into uat, `git-pr` into primary. If missing from your shell,
-  say so; don't improvise a push.
+- Run `git-uat` for uat or `git-pr` for primary in a non-interactive shell
+  so the browser stays closed. If missing, report it. Never improvise a push.
 
 Personal repos (`~/Code/Personal/`): none of the above machinery. When starting
 new work, default to direct commits on `main` without a PR unless the repo's
