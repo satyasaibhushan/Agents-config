@@ -1,7 +1,7 @@
 ---
 name: grill-me
-description: A relentless interview to sharpen a plan or design.
+description: Sharpen a loose idea through questions without writing files.
 disable-model-invocation: true
 ---
 
-Follow the `grilling` skill to run a relentless, round-by-round design-tree interview until every open decision is resolved.
+Use `grilling` to explore the idea in rounds. Keep the discussion in chat.

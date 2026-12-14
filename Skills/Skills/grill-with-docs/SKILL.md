@@ -1,7 +1,7 @@
 ---
 name: grill-with-docs
-description: A relentless interview to sharpen a plan or design, which also creates docs (ADR's and glossary) as we go.
+description: Interview against the codebase and record glossary terms and architectural decisions.
 disable-model-invocation: true
 ---
 
-Follow both the `grilling` and `domain-modeling` skills together: run a relentless round-by-round design-tree interview and capture ADRs and domain glossary terms as decisions settle.
+Use `grilling` to interview the user in rounds. Check the codebase for facts. Use `domain-modeling` to record agreed terms in `GLOSSARY.md` and significant decisions in ADRs as you go.

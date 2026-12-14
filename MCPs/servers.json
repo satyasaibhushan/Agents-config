@@ -1,22 +1,6 @@
 {
   "version": 1,
   "servers": {
-    "browser-tools": {
-      "clients": ["cursor"],
-      "requires": {"executables": ["npx"]},
-      "config": {
-        "command": "npx",
-        "args": ["-y", "@agentdeskai/browser-tools-mcp@1.2.0"]
-      }
-    },
-    "Figma": {
-      "clients": ["cursor"],
-      "platforms": ["darwin"],
-      "setup": "Figma desktop app with the local MCP server enabled",
-      "config": {
-        "url": "http://127.0.0.1:3845/mcp"
-      }
-    },
     "db-mcp": {
       "platforms": ["darwin"],
       "clients": ["cursor", "claude-code", "claude-desktop", "codex", "antigravity"],
@@ -153,14 +137,6 @@
         "command": "${HOME}/.local/bin/gmail-mcp",
         "args": [],
         "env": {}
-      }
-    },
-    "sqrl": {
-      "clients": ["codex", "claude-desktop", "antigravity"],
-      "requires": {"executables": ["sqrl"]},
-      "config": {
-        "command": "sqrl",
-        "args": ["serve", "--project", "UAT"]
       }
     },
     "devdock": {

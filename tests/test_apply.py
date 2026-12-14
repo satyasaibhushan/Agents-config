@@ -282,6 +282,20 @@ class McpPlanTest(ApplyTestCase):
         self.assertEqual([c[0] for c in conflicts_after], [p_custom, p_foreign])
 
 
+class SharedCommandTest(ApplyTestCase):
+    def test_on_demand_commands_remain_available_without_automatic_invocation(self):
+        profiles = self.apply.load_profiles()
+        targets = self.apply.load_skill_targets(profiles)
+        profile = dict(profiles["mac-admin"], name="mac-admin")
+        _, skills = self.apply.plan_skills(self.home, targets, profile)
+        for name in ("grill-me", "grill-with-docs", "wayfinder", "zoom-out",
+                     "show-me-your-work", "wizard"):
+            with self.subTest(name=name):
+                self.assertIn("codex", self.apply.skill_clients(name, targets, profile))
+                view = self.apply.codex_skill_overrides(skills[name])
+                self.assertIn(b"allow_implicit_invocation: false", view[Path("agents/openai.yaml")])
+
+
 class SkillPlanTest(ApplyTestCase):
     def setUp(self):
         super().setUp()

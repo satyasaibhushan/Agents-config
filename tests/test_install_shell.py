@@ -115,3 +115,32 @@ def test_linked_helpers_run_shared_functions_without_interactive_shell(tmp_path)
                             env={**os.environ, 'PATH': str(bin_dir) + os.pathsep + os.environ['PATH']},
                             capture_output=True, text=True, check=True)
     assert result.stdout == 'pr:main'
+
+
+@pytest.mark.parametrize('shell', ['bash', 'zsh'])
+@pytest.mark.parametrize('platform', ['Darwin', 'Linux'])
+@pytest.mark.parametrize('interactive', [False, True])
+def test_pr_browser_only_opens_in_interactive_shells(tmp_path, shell, platform, interactive):
+    if not shutil.which(shell):
+        pytest.skip(shell + ' unavailable')
+    script = """
+. "$SHARED_FILE"
+uname() { printf '%s\\n' "$PLATFORM"; }
+open() { printf 'opened %s\\n' "$*"; }
+xdg-open() { open "$@"; }
+git() {
+    case "$1" in
+        rev-parse) echo feature ;;
+        config) echo git@github.com:team/project.git ;;
+        pull|push) : ;;
+    esac
+}
+unset browser
+git-pr main
+"""
+    result = subprocess.run([shell, '-ic' if interactive else '-c', script], env={
+        **os.environ, 'HOME': str(tmp_path), 'ZDOTDIR': str(tmp_path),
+        'PLATFORM': platform, 'DISPLAY': ':0', 'SHARED_FILE': str(ROOT / 'Shell/shared.sh'),
+    }, capture_output=True, text=True, check=True)
+    url = 'https://github.com/team/project/compare/main...satyasaibhushan:feature?expand=1'
+    assert result.stdout.strip() == ('opened ' if interactive else '') + url
