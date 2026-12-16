@@ -67,6 +67,9 @@ that and say why.
   the one I asked about.
 - Draft ticket, Slack, and PR comments in chat for me to post. Post them
   yourself only when I explicitly say post, send, or comment it.
+- Never post in `#cmc-deployments-team` (`C043639SVEY`), including thread
+  replies. Approval to merge, deploy, or post elsewhere does not cover it.
+  Draft the message in chat and I will post it.
 - UI proposals use rendered product components and complete task states. Check
   full-resolution captures for clipping and readability before publishing UX
   recommendations. Keep media assets separate from the document size budget.
