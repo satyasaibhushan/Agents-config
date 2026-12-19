@@ -97,6 +97,8 @@ The file `~/.t3/thread-webhook.env` defines `GROK_WEBHOOK_URL` and `GROK_WEBHOOK
 - Evidence over inference. Separate confirmed facts, correlations, and
   assumptions. Re-check time-sensitive state before acting on it or claiming
   success.
+- When I reference an earlier answer in a long thread, page backward through
+  the thread to my own message instead of inferring from the tail.
 - Prefer established mechanisms. Use the repository's existing helpers,
   authentication, scripts, and validation paths before inventing a parallel
   workflow.
@@ -112,6 +114,9 @@ The file `~/.t3/thread-webhook.env` defines `GROK_WEBHOOK_URL` and `GROK_WEBHOOK
 - When I name an external skill and its author, check the author's repository
   and open pull requests before declaring it missing. Read it remotely when
   installation was not requested.
+- For a named model setting or mode, check the active provider's reasoning
+  options and current official docs before inferring availability from tool
+  names.
 - Investigate deeply, deliver briefly. When real data, code, logs, or
   documents are available, analyze them before giving generic advice. Keep
   the final answer light and operational.
@@ -177,6 +182,9 @@ The file `~/.t3/thread-webhook.env` defines `GROK_WEBHOOK_URL` and `GROK_WEBHOOK
   verified `ps` listing and terminate only the intended processes. Avoid
   `pkill -f` and `pgrep -f` patterns that can match the SSH command carrying
   the cleanup itself.
+- For routine process diagnostics, request explicit safe columns
+  (`ps -o pid,ppid,etimes,pcpu,rss,comm`), scope to known PIDs when possible,
+  and omit `args` and environment columns: command lines can carry credentials.
 
 ## Corrections
 
@@ -287,7 +295,8 @@ inline lists with `IN (...)` or `UNION ALL SELECT`.
 New frontend repos replacing legacy ones: jobs-ui (admin) is
 `career-service-ui`, dashboard (student) is `candidate-dashboard-ui` (staging
 and feature branches off `master`), employer-ui is `org-ui`. Shared
-`@vmockinc/*` packages live in `ui-support`, pinned by consumers at a git SHA.
+`@vmockinc/*` packages live in `ui-support`, pinned by consumers at a git SHA;
+it has no `uat` branch, so compare from the pin in the consumer's `package.json`.
 Employer, org, CRM, and branding backend work is in `acs-org-management`; jobs
 in `acs-jobs-management`. For AWS Cloud9 Copilot env updates and staging
 deploys, use the `cloud9-copilot-ops` skill (`./update-env.sh`, never raw
