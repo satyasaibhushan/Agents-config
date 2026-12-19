@@ -29,13 +29,22 @@ alias debug-accounts="git stash apply stash^{/debug}"
 
 git-reset-branch() {
   local timestamp
-  timestamp=$(date +%s)
 
-  git add .
-  git stash push -m "$timestamp"
-  git fetch "$1" "$2"
-  git reset --hard "$1/$2"
-  git stash apply stash^{/"$timestamp"}
+  # Clean tracked files: nothing to carry, so never stage or stash. Untracked
+  # files (caches an older .gitignore misses) stay put, and --ff-only refuses to
+  # drop local commits or overwrite them.
+  if [ -z "$(git status --porcelain --untracked-files=no)" ]; then
+    git fetch "$1" "$2" || return
+    git merge --ff-only "$1/$2" || return
+  else
+    timestamp=$(date +%s)
+    git add .
+    git stash push -m "$timestamp"
+    git fetch "$1" "$2"
+    git reset --hard "$1/$2"
+    git stash apply stash^{/"$timestamp"}
+  fi
+  git log -1 --format='%h %s'
 }
 
 get-url-from-ssh() {
