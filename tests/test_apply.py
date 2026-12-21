@@ -245,6 +245,25 @@ class McpPlanTest(ApplyTestCase):
         self.assertTrue(saved["extra"])
         self.assertIn("remote", saved["mcpServers"])
 
+    def test_codex_rewrites_keep_one_managed_marker(self):
+        marker = "# Managed by ~/Agents/Config/scripts/apply.py"
+        path = self.write(".codex/config.toml", 'model = "m"\n')
+        live = {client: {} for client in self.apply.MCP_CLIENTS}
+        final = {client: {} for client in self.apply.MCP_CLIENTS}
+        final["codex"] = {"local": {"command": "node"}}
+        self.apply.write_mcp_configs(final, live, self.home, self.genmod, "20261221-000001")
+
+        # The Codex app appends its own tables after ours between runs.
+        path.write_text(path.read_text() + '\n[permissions.dev]\nextends = ":workspace"\n')
+        live["codex"] = dict(final["codex"])
+        final["codex"]["remote"] = {"url": "https://example.com/mcp"}
+        self.apply.write_mcp_configs(final, live, self.home, self.genmod, "20261221-000002")
+
+        content = path.read_text()
+        self.assertEqual(content.count(marker), 1)
+        self.assertLess(content.index("[permissions.dev]"), content.index(marker))
+        self.assertLess(content.index(marker), content.index("[mcp_servers.local]"))
+
     def test_t3_antigravity_mcp_links_existing_profiles_safely(self):
         canonical = self.write_json(
             ".gemini/config/mcp_config.json",

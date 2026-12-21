@@ -1930,6 +1930,12 @@ def write_mcp_configs(final, live_all, home, genmod, stamp):
                 r"\n\[mcp_servers(?:\.[^\]\n]+)?\][\s\S]*?(?=\n\[[^\]\n]+\]|\Z)",
                 "", content,
             )
+            # The section below re-adds the marker; the Codex app appends its
+            # own tables after ours, so an old marker can be stranded anywhere.
+            content = re.sub(
+                r"(?m)^# Managed by ~/Agents/Config/scripts/apply\.py[^\n]*\n?",
+                "", content,
+            )
             content = content.rstrip() + "\n\n" + codex_toml_section(final[client], genmod).rstrip() + "\n"
             path.write_text(content)
         os.chmod(path, 0o600)
