@@ -114,6 +114,10 @@ The file `~/.t3/thread-webhook.env` defines `GROK_WEBHOOK_URL` and `GROK_WEBHOOK
   required authentication against the target before building an integration.
 - When a named integration is missing from the current branch, inspect the
   repository's other branches and recent commits before asking me to explain it.
+- Before recommending an integration or reviving a past setup, inspect the
+  caller contract and distinguish implemented capability, confirmed active
+  usage, recent activity, and retired experiments. Do not infer from
+  repository names or historical use alone.
 - When I name an external skill and its author, check the author's repository
   and open pull requests before declaring it missing. Read it remotely when
   installation was not requested.
