@@ -2081,10 +2081,73 @@ def write_memory_off(drift, stamp, home):
         os.chmod(path, 0o600)
 
 
+# ---------------------------------------------------------------- settings
+
+# How each client loads instruction files. Like memory, this is policy rather
+# than a reconcile choice, so drift is always overwritten.
+
+# Codex stops adding AGENTS.md files at this combined size. Its 32 KiB default
+# is smaller than the largest work repo files, which end with security rules.
+CODEX_DOC_MAX_BYTES = 128 * 1024
+
+
+def duplicate_instruction_file(home):
+    """The generic AGENTS.md, which Claude Code also loads as a parent-directory
+    project file although it renders the same fragments as ~/.claude/CLAUDE.md."""
+    return str(home / "AGENTS.md")
+
+
+def plan_settings(home):
+    """-> {client: path} for each client missing its instruction-loading setting."""
+    paths = memory_paths(home)
+    drift = {}
+    claude = paths["claude-code"]
+    settings = json.loads(claude.read_text()) if claude.exists() else {}
+    if duplicate_instruction_file(home) not in settings.get("claudeMdExcludes", []):
+        drift["claude-code"] = claude
+    codex = paths["codex"]
+    config = tomllib.loads(codex.read_text()) if codex.exists() else {}
+    if config.get("project_doc_max_bytes", 0) < CODEX_DOC_MAX_BYTES:
+        drift["codex"] = codex
+    return drift
+
+
+def codex_doc_limit(content):
+    """Set the top-level project_doc_max_bytes, preserving everything else."""
+    import re
+    line = f"project_doc_max_bytes = {CODEX_DOC_MAX_BYTES}\n"
+    table = re.search(r"(?m)^\[", content)
+    end = table.start() if table else len(content)
+    top = re.sub(r"(?m)^project_doc_max_bytes\s*=.*\n?", "", content[:end])
+    return line + top + content[end:]
+
+
+def print_settings_plan(drift):
+    print(f"\nSETTINGS PLAN — {len(drift)} client(s) to update")
+    for client, path in drift.items():
+        print(f"  {client}: instruction loading ({path})")
+
+
+def write_settings(drift, stamp, home):
+    for client, path in drift.items():
+        backup(path, home, stamp)
+        private_mkdir(path.parent)
+        if client == "claude-code":
+            settings = json.loads(path.read_text()) if path.exists() else {}
+            settings.setdefault("claudeMdExcludes", []).append(
+                duplicate_instruction_file(home))
+            path.write_text(json.dumps(settings, indent=2) + "\n")
+        else:
+            content = codex_doc_limit(path.read_text() if path.exists() else "")
+            tomllib.loads(content)  # never write a config Codex cannot parse
+            path.write_text(content)
+        os.chmod(path, 0o600)
+
+
 # ---------------------------------------------------------------- main
 
 def emit_json_plan(mcp_items, skill_items, instr_items, secret_map, profile_name,
-                   memory_drift=None, memory_files=None):
+                   memory_drift=None, memory_files=None, settings_drift=None):
     def cells_out(items, mask_live):
         out = {}
         for name, cells in items.items():
@@ -2110,6 +2173,7 @@ def emit_json_plan(mcp_items, skill_items, instr_items, secret_map, profile_name
             "enabled": sorted(memory_drift or {}),
             "leftovers": [str(p) for p in memory_files or []],
         },
+        "settings": sorted(settings_drift or {}),
     }, indent=2))
 
 
@@ -2127,7 +2191,7 @@ def parse_args(argv=None):
                         help="plan: show drift and exit (read-only); apply: reconcile")
     parser.add_argument("--plan", action="store_true", help="alias for the plan command")
     parser.add_argument("--json", action="store_true", help="with plan: JSON output")
-    parser.add_argument("--only", choices=["mcps", "skills", "instructions", "memory"],
+    parser.add_argument("--only", choices=["mcps", "skills", "instructions", "memory", "settings"],
                         help="limit scope")
     parser.add_argument("--sync", action="store_true",
                         help="with apply: no prompts; overwrite only drift that "
@@ -2197,13 +2261,14 @@ def main():
     memory_drift, memory_files = ({}, [])
     if in_scope("memory"):
         memory_drift, memory_files = plan_memory(home), memory_leftovers(home)
+    settings_drift = plan_settings(home) if in_scope("settings") else {}
 
     if args.plan and args.json:
         emit_json_plan(
             {n: c for n, c in mcp_items.items()
              if any(x["state"] != IN_SYNC for x in c.values())},
             skill_items, instr_items, secret_map, profile["name"],
-            memory_drift, memory_files,
+            memory_drift, memory_files, settings_drift,
         )
         return
 
@@ -2236,10 +2301,12 @@ def main():
         if in_scope("instructions") else {}
     if in_scope("memory"):
         print_memory_plan(memory_drift, memory_files)
+    if in_scope("settings"):
+        print_settings_plan(settings_drift)
 
     if not mcp_drift and not skill_drift and not instr_drift \
             and not memory_drift and not memory_files and not header_drift \
-            and not t3_mcp_links:
+            and not t3_mcp_links and not settings_drift:
         print("\nEverything in sync. Nothing to do.")
         if not args.plan:
             record_renders(home, genmod, env, profile, args.platform, render_scope)
@@ -2331,6 +2398,9 @@ def main():
     for client in memory_drift:
         any_change = True
         print(f"  memory off: {client} ({memory_drift[client]})")
+    for client in settings_drift:
+        any_change = True
+        print(f"  settings: {client} ({settings_drift[client]})")
     for path in header_drift:
         any_change = True
         print(f"  header file: write {path}")
@@ -2384,8 +2454,9 @@ def main():
     if new_instr_targets != instr_targets:
         backup(INSTRUCTIONS_MANIFEST, home, stamp)
         write_instruction_targets(new_instr_targets)
-    # After the MCP write: both rewrite ~/.codex/config.toml.
+    # After the MCP write: all three rewrite ~/.codex/config.toml.
     write_memory_off(memory_drift, stamp, home)
+    write_settings(settings_drift, stamp, home)
     record_renders(home, genmod, env, profile, args.platform, render_scope)
 
     print("\nSUMMARY")
@@ -2408,6 +2479,8 @@ def main():
         print(f"  t3 antigravity mcp linked: {path} -> {antigravity_mcp_path}")
     for client in memory_drift:
         print(f"  memory off: {client}")
+    for client in settings_drift:
+        print(f"  settings: {client}")
     for path in header_drift:
         print(f"  header file: {path}")
     for action, name, agent in applied_skills:

@@ -1360,6 +1360,35 @@ class SyncApplyTest(ApplyTestCase):
                       "live edited since last apply", result.stdout)
 
 
+class SettingsTest(ApplyTestCase):
+    def run_apply(self):
+        env = dict(os.environ, HOME=str(self.home))
+        return subprocess.run([
+            str(REPO / "scripts" / "agents-config"), "apply", "--only", "settings",
+            "--sync", "--profile", "mac-admin", "--home", str(self.home),
+            "--platform", "darwin",
+        ], cwd=REPO, env=env, check=True, capture_output=True, text=True)
+
+    def test_apply_updates_both_clients_once_and_keeps_other_settings(self):
+        self.write_json(".claude/settings.json", {"claudeMdExcludes": ["/other.md"]})
+        self.write(".codex/config.toml",
+                   'model = "m"\nproject_doc_max_bytes = 1\n\n[features]\nhooks = true\n')
+        self.run_apply()
+        self.assertEqual(self.apply.plan_settings(self.home), {})
+        self.assertIn("in sync", self.run_apply().stdout)
+        settings = json.loads((self.home / ".claude/settings.json").read_text())
+        self.assertEqual(settings, {
+            "claudeMdExcludes": ["/other.md", str(self.home / "AGENTS.md")]})
+        config = tomllib.loads((self.home / ".codex/config.toml").read_text())
+        self.assertEqual(config, {
+            "project_doc_max_bytes": self.apply.CODEX_DOC_MAX_BYTES,
+            "model": "m", "features": {"hooks": True}})
+
+    def test_higher_codex_limit_is_kept(self):
+        self.write(".codex/config.toml", "project_doc_max_bytes = 999999\n")
+        self.assertNotIn("codex", self.apply.plan_settings(self.home))
+
+
 class MemoryTest(ApplyTestCase):
     def run_apply(self, *args):
         env = dict(os.environ, HOME=str(self.home))
