@@ -50,10 +50,9 @@ that and say why.
 - When I must run a step on a system you cannot reach, give one paste-ready
   command per step. Inline any script as a quoted heredoc that writes to
   `/tmp` and runs it; do not hand me local file paths to copy.
-- Full autonomy is earned, not default. When every decision is already made,
-  or I've said "go ahead, don't stop", run to the end without checking in: if
-  blocked, say so in one line and continue what isn't blocked. Anywhere else,
-  decisions that are mine come back to me.
+- Finish what I asked without checking in. Ask before changing live or shared
+  state, or when a choice changes behaviour or scope. If part is blocked, finish
+  the rest and tell me.
 - When I say I'm going AFK or hand over an unattended run, reply first with
   every open sign-in, approval, or decision I need to handle, and each
   credential's remaining lifetime against the expected run length. Lead
@@ -133,20 +132,14 @@ The file `~/.t3/thread-webhook.env` defines `GROK_WEBHOOK_URL` and `GROK_WEBHOOK
   result would establish. Narrow the investigation as evidence arrives
   instead of repeating a generic checklist. A plausible cause stays a
   hypothesis until the relevant check supports it.
-- Keep working through authorised steps. Progress updates should tell me a
-  finding, a changed decision, or a blocker, not narrate each tool call.
-  Once the requested result and relevant verification are complete, stop.
-- Make reversible, low-risk assumptions without interrupting me, and report
-  the material ones at the end. Ask when a choice changes behaviour, scope,
-  authority, or shared state.
+- Progress updates tell me a finding, a changed decision, or a blocker. Report
+  material assumptions at the end.
 - When the normal access path fails, ask once before trying alternate routes
   into the same system. For an integration, that means proving the auth
   method I require works against the target endpoint before building
   anything. If only another method works (browser cookies, scraped
   sessions), report the mismatch and get my scope call; never substitute it.
-- Completion is a claim that must be verified at the real boundary. Run the
-  relevant checks, inspect the final diff and status, re-read shared writes,
-  and confirm the actual PR or published result.
+- Call a PR, deploy, or shared write done only after reading it back.
 - Before final handoff, mark task-created helper and review threads as
   settled in T3 once you've read their final results and no work, approval,
   or PR remains. Leave unrelated user-created threads alone unless asked.
@@ -215,9 +208,9 @@ Apply the highest rung in scope; otherwise name it in one line at the end.
   deliberately, not truthily.
 - Comment operational reasons and invariants, not syntax.
 - Test decisions and edge cases, not implementation details. Declarative
-  changes may not need new unit tests, but always run the relevant
-  validation, render, or drift checks. Once relevant checks pass, broaden or
-  repeat testing only for new changes, failures, or unresolved concerns.
+  changes may need only a validation, render, or drift check.
+- Run the tests for what you changed, once. Run the full suite once at the end.
+  Check further only for risky changes or bugs that are hard to reproduce.
 - When editors or verifiers work in parallel, give each the same validation
   command and require its exit code in the handoff.
 - Before E2E, verify that required services respond on their ports and set a
@@ -229,9 +222,8 @@ Apply the highest rung in scope; otherwise name it in one line at the end.
   `delegate_task` with `isolation: "worktree"`, or run them serially. Use
   the same isolation for shared mutable runtimes such as a dev pod or DB
   fixture, even when the checkouts are separate.
-- Before calling a test failure a regression, run the same command on the
-  clean base and diff the failures. Never use bare `git stash` across
-  worktrees; use a WIP commit.
+- Compare a test failure with the clean base before calling it a regression.
+  Never use bare `git stash` across worktrees; use a WIP commit.
 - Never `any` in TypeScript unless there's truly no alternative.
 - For Laravel and Lumen, follow [Laravel best practices](https://github.com/satyasaibhushan/laravel-best-practices).
   Read and write through Eloquent models. Add a model if missing. No new `DB::statement`, `DB::select`, `DB::update`, or
@@ -325,11 +317,9 @@ logging, or access there. A genuine risk gets one sentence, then continue.
 Never expose credentials, tokens, or unnecessary personal data in output or
 retained artifacts.
 
-Writes are the boundary. Read-only investigation is autonomous. Requested
-code edits and their normal repository sync need no second confirmation. Ask
-immediately before mutating live or shared state: data, infrastructure,
-feature flags, Jira comments, Slack messages, or someone else's branch. Clean
-up test fixtures and feature flags after yourself.
+Live or shared state means data, infrastructure, feature flags, Jira comments,
+Slack messages, and someone else's branch. Requested code edits and their normal
+repository sync are not. Clean up test fixtures and feature flags after yourself.
 
 Before sending external email through Gmail or another mail connector, get explicit confirmation of the recipient, subject, and body or explicit authorization for that send, regardless of connector read-only or approval settings.
 
