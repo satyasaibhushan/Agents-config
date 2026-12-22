@@ -34,14 +34,6 @@ profiles:
     fragments: [base.md, devbox.md, models.md, hindsight.md]
     mcps: default-allow
     skills: default-allow
-  vmockbox-admin:
-    platform: linux
-    mode: read-write
-    code_root: ~/Code
-    git_email: satyasaibhushan@gmail.com
-    fragments: [base.md, vmockbox.md, models.md, hindsight.md, decisions.md]
-    mcps: default-allow
-    skills: default-allow
   devbox-agent:
     platform: linux
     mode: read-only

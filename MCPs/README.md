@@ -98,7 +98,7 @@ account can exercise their granted scope.
 
 ## HindSight
 
-Feedback integration (mac-admin, vmockbox-admin) uses a separate owner-only key file, never
+Feedback integration (mac-admin, devbox-admin) uses a separate owner-only key file, never
 `mcp.env` or literal resolved headers. See [setup and runtime](hindsight/README.md).
 The dedicated installer also covers existing hub profiles and OpenCode.
 
@@ -115,9 +115,9 @@ variable exist. Clients report it as failed whenever Nook is not running.
 
 ## JEV-MCP
 
-The `jev` server exposes a generic `decide` tool on `mac-admin` and
-`vmockbox-admin`. It accepts caller-defined evidence and questions, with no
-task-specific routing or execution policy. Both profiles include conditional
+The `jev` server exposes a generic `decide` tool on `mac-admin`.
+It accepts caller-defined evidence and questions, with no
+task-specific routing or execution policy. The profile includes conditional
 usage guidance from `Instructions/fragments/decisions.md`.
 
 Provision [JEV-MCP](https://github.com/satyasaibhushan/JEV-MCP) at

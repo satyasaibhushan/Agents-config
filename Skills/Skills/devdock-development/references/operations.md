@@ -19,11 +19,11 @@ Move a deployment only when the user asks:
 
 ### Remote sign-in from the work laptop
 
-When DevDock OIDC (`localhost:8040`) or AWS PKCE (`localhost:8010`) fails or expires on a remote Linux workspace (such as `vmockbox`), sign-in must run in a browser on the Mac because DevDock's linked daemon (`syncSignIns()`) SSH-forwards Mac `localhost:<port>` to the remote host while sign-in is pending.
+When DevDock OIDC (`localhost:8040`) or AWS PKCE (`localhost:8010`) fails or expires on a remote Linux workspace, sign-in must run in a browser on the Mac because DevDock's linked daemon (`syncSignIns()`) SSH-forwards Mac `localhost:<port>` to the remote host while sign-in is pending.
 
 If the work laptop is linked and reachable (`t3_environment_links`), delegate to it (`delegate_task` with `target.environmentId`):
 
-1. Call `devdock_instances` on the laptop and confirm the remote peer (for example `sai-dev` / `vmockbox`) is **online**. The Mac daemon reconnects every 15s and only forwards ports while online.
+1. Call `devdock_instances` on the laptop and confirm the remote peer is **online**. The Mac daemon reconnects every 15s and only forwards ports while online.
 2. Confirm no local Mac DevDock sign-in is using ports `8010` or `8040`.
 3. Run `devdock_aws_login` and/or `devdock_auth_login` with `instance: <remote-uuid>` from the laptop.
 4. Poll `devdock_auth_status` with that `instance` UUID until `awsLoginUrl` or `loginUrl` appears.
