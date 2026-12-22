@@ -4,7 +4,7 @@
     "db-mcp": {
       "platforms": ["darwin"],
       "clients": ["cursor", "claude-code", "claude-desktop", "codex", "antigravity"],
-      "profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"],
+      "profiles": ["mac-admin", "devbox-admin", "devbox-agent"],
       "security": "reads shared databases via profiles",
       "requires": {
         "env": ["DB_MCP_HTTP_TOKEN"],
@@ -71,7 +71,7 @@
     },
     "new-relic": {
       "clients": ["cursor", "claude-code", "claude-desktop", "codex", "antigravity"],
-      "profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"],
+      "profiles": ["mac-admin", "devbox-admin", "devbox-agent"],
       "security": "external service, sends queries to New Relic",
       "requires": {
         "executables": ["npx"],
@@ -107,7 +107,7 @@
     },
     "jira-attachments": {
       "clients": ["cursor", "claude-code", "claude-desktop", "codex", "antigravity"],
-      "profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"],
+      "profiles": ["mac-admin", "devbox-admin", "devbox-agent"],
       "security": "reads Jira, downloads attachments locally",
       "requires": {
         "executables": ["python3"],
@@ -199,34 +199,6 @@
         }
       }
     },
-    "devdock-vmockbox": {
-      "codex": { "default_tools_approval_mode": "approve" },
-      "clients": [
-        "claude-code",
-        "codex",
-        "antigravity"
-      ],
-      "platforms": [
-        "linux"
-      ],
-      "profiles": [
-        "vmockbox-admin"
-      ],
-      "security": "controls this account's dev containers through the user daemon's local socket (read-write scope)",
-      "requires": {
-        "paths": [
-          "${HOME}/.local/share/devdock/current/bin/devdock-mcp"
-        ]
-      },
-      "setup": "installed by the DevDock release installer; the launcher pins the bundled node and the daemon's control socket",
-      "config": {
-        "type": "stdio",
-        "command": "${HOME}/.local/share/devdock/current/bin/devdock-mcp",
-        "env": {
-          "DEVDOCK_MCP_SCOPE": "rw"
-        }
-      }
-    },
     "es-devbox": {
       "codex": { "default_tools_approval_mode": "approve" },
       "clients": [
@@ -239,7 +211,6 @@
       ],
       "profiles": [
         "devbox-admin",
-        "vmockbox-admin",
         "devbox-agent"
       ],
       "requires": {
@@ -259,7 +230,7 @@
     "jev": {
       "clients": ["cursor", "claude-code", "claude-desktop", "codex", "antigravity"],
       "platforms": ["darwin", "linux"],
-      "profiles": ["mac-admin", "vmockbox-admin"],
+      "profiles": ["mac-admin"],
       "requires": {
         "executables": ["node"],
         "env": ["JEV_MCP_API_KEY"],
@@ -276,7 +247,7 @@
     "elicit": {
       "clients": ["claude-code", "codex", "antigravity"],
       "platforms": ["darwin", "linux"],
-      "profiles": ["mac-admin", "vmockbox-admin", "devbox-admin"],
+      "profiles": ["mac-admin", "devbox-admin"],
       "requires": {
         "executables": ["node"],
         "paths": ["${CODE_ROOT}/Personal/Elicit-MCP/cli/dist/main.js", "${HOME}/.config/elicit/env"]
@@ -301,7 +272,6 @@
       ],
       "profiles": [
         "mac-admin",
-        "vmockbox-admin",
         "devbox-admin"
       ],
       "requires": {

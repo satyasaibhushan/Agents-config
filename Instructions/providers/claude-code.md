@@ -6,7 +6,7 @@
   call Codex CLI.
 - If editing agents shared a checkout, re-run the combined checks and compare
   `git status` against each agent's claimed files.
-- On devbox and vmockbox, the development permission policy denies reading
+- On devbox, the development permission policy denies reading
   `**/*.log` everywhere, including the scratchpad. Write run output there as
   `*.out` so `Read`, `tail`, and `grep` can follow it.
 

@@ -1,8 +1,7 @@
 {
   "profiles": [
     "devbox-admin",
-    "devbox-agent",
-    "vmockbox-admin"
+    "devbox-agent"
   ],
   "directories": [
     "${CODE_ROOT}",
@@ -28,10 +27,6 @@
     ],
     "devbox-agent": [
       "mcp__devdock-devbox",
-      "mcp__es-devbox"
-    ],
-    "vmockbox-admin": [
-      "mcp__devdock-vmockbox",
       "mcp__es-devbox"
     ]
   },
