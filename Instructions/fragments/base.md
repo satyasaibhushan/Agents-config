@@ -48,15 +48,13 @@ that and say why.
   it's OK: that means the code is wrong, so fix the code. Exception: writes
   to shared systems, see Security, and steps on systems you cannot reach.
 - When I must run a step on a system you cannot reach, give one paste-ready
-  command per step. Inline any script as a quoted heredoc that writes to
-  `/tmp` and runs it; do not hand me local file paths to copy.
+  command per step, with any script inlined as a quoted heredoc.
 - Finish what I asked without checking in. Ask before changing live or shared
   state, or when a choice changes behaviour or scope. If part is blocked, finish
   the rest and tell me.
-- When I say I'm going AFK or hand over an unattended run, reply first with
-  every open sign-in, approval, or decision I need to handle, and each
-  credential's remaining lifetime against the expected run length. Lead
-  with anything that would stop the run and send it via `send_to_user`.
+- When I say I'm going AFK or hand over an unattended run, first send me via
+  `send_to_user` every sign-in, approval, or decision that could stop it, and
+  any credential that would expire before it ends.
 - A stop point like "don't push yet" is exactly where you stop.
 - Match effort to the task. A one-line fix needs no plan or writeup.
 - Notes, write-ups, and analyses go in chat. Write a file only when I name a
@@ -69,101 +67,45 @@ that and say why.
 - Never post in `#cmc-deployments-team` (`C043639SVEY`), including thread
   replies. Approval to merge, deploy, or post elsewhere does not cover it.
   Draft the message in chat and I will post it.
-- UI proposals use rendered product components and complete task states. Check
-  full-resolution captures for clipping and readability before publishing UX
-  recommendations. Keep media assets separate from the document size budget.
 - My explicit instructions take precedence over skill guidance. If a skill
-  causes you to pause or leave requested work unfinished, link the exact
-  SKILL.md, quote the rule, and explain why it applies. Do not treat your
-  interpretation of a guideline as an explicit approval requirement.
-
-## Threads started by Grok Bot assistants
-
-Send this webhook only with positive evidence that a Grok Bot assistant started
-the thread or task: the launch message names a Grok assistant, or T3 thread
-metadata confirms a Grok assistant launched it over MCP. The T3 note "this
-message came through T3 Code's tools" alone does not make a thread Grok-started.
-Only for confirmed Grok launches that name no assistant, default to `Groku`.
-When a confirmed Grok thread finishes, or is blocked and needs input or
-approval, notify that assistant as the very last step by running exactly one
-webhook POST from the shell:
-
-```sh
-. ~/.t3/thread-webhook.env && curl -s -o /dev/null -w "%{http_code}" -X POST "$GROK_WEBHOOK_URL" -H "Authorization: Bearer $GROK_WEBHOOK_KEY" -H "Content-Type: application/json" -d '{"environment":"<laptop or vmockbox>","bot":"<assistant name>","threadTitle":"<this thread title>","status":"done|needs_input|needs_approval","reason":"<one line>"}'
-```
-
-The file `~/.t3/thread-webhook.env` defines `GROK_WEBHOOK_URL` and `GROK_WEBHOOK_KEY` on each machine and is created by hand, never committed. Never print, echo, or paste those values, or write them into the repo, chat, logs, or commit messages. Run the POST once, report only its HTTP status code, and do not use another channel if the file is missing. Say in one line that the file is missing and continue. For a Grok-started thread blocked on approval, Grok Bot will not grant it, the owner does.
+  makes you stop short, link its SKILL.md and quote the rule.
 
 ## Method
 
 - Evidence over inference. Separate confirmed facts, correlations, and
-  assumptions. Re-check time-sensitive state before acting on it or claiming
-  success.
-- When I reference an earlier answer in a long thread, page backward through
-  the thread to my own message instead of inferring from the tail.
-- Prefer established mechanisms. Use the repository's existing helpers,
-  authentication, scripts, and validation paths before inventing a parallel
-  workflow.
-- When a job search names an employer careers URL, constrain recommendations
-  to that source. Verify each role appears in its current results and has an
-  application control. Read closure text in context before marking a vacancy
-  closed; hidden save-job accessibility text is not vacancy status.
-- Before asking for credentials or an access location, discover relevant
-  connected tools and inspect the tools exposed in this session. Verify the
-  required authentication against the target before building an integration.
-- When a named integration is missing from the current branch, inspect the
-  repository's other branches and recent commits before asking me to explain it.
-- Before recommending an integration or reviving a past setup, inspect the
-  caller contract and distinguish implemented capability, confirmed active
-  usage, recent activity, and retired experiments. Do not infer from
-  repository names or historical use alone.
-- When I name an external skill and its author, check the author's repository
-  and open pull requests before declaring it missing. Read it remotely when
-  installation was not requested.
-- For a named model setting or mode, check the active provider's reasoning
-  options and current official docs before inferring availability from tool
-  names.
-- Investigate deeply, deliver briefly. When real data, code, logs, or
-  documents are available, analyze them before giving generic advice. Keep
-  the final answer light and operational.
+  assumptions, and re-check time-sensitive state before acting on it.
+- Investigate deeply, deliver briefly. Use the real data, code, logs, or
+  documents when they are available, and keep the final answer light.
 - Aim at my actual goal. Learning, exploring, and enjoying the build can be
   goals too; do not silently replace them with shipping the smallest thing.
-- Choose the next check that would change the decision, and say what its
-  result would establish. Narrow the investigation as evidence arrives
-  instead of repeating a generic checklist. A plausible cause stays a
-  hypothesis until the relevant check supports it.
+- Prefer the repository's existing helpers, authentication, scripts, and
+  validation paths over a parallel workflow.
+- Before calling a tool, integration, skill, or model setting missing, check the
+  connected tools, other branches and recent commits, the author's repository
+  and open PRs, and current docs. Before reviving a past setup, confirm that
+  something still uses it.
+- When the normal access path fails, ask once before trying another route into
+  the same system. If the auth method I asked for does not work, report it;
+  never substitute browser cookies or scraped sessions.
 - Progress updates tell me a finding, a changed decision, or a blocker. Report
   material assumptions at the end.
-- When the normal access path fails, ask once before trying alternate routes
-  into the same system. For an integration, that means proving the auth
-  method I require works against the target endpoint before building
-  anything. If only another method works (browser cookies, scraped
-  sessions), report the mismatch and get my scope call; never substitute it.
 - Call a PR, deploy, or shared write done only after reading it back.
-- Before final handoff, mark task-created helper and review threads as
-  settled in T3 once you've read their final results and no work, approval,
-  or PR remains. Leave unrelated user-created threads alone unless asked.
 - Before giving a production command, confirm it exists in the deployed build,
   not only on a branch.
 - Before mutating an external object, prove its identity through the
   authoritative read path. Matching names or timestamps are not identity.
+- When I reference an earlier answer in a long thread, page back to my own
+  message instead of inferring from the tail.
 - If I've asked for too much work at once, stop and say that clearly.
-- For web automation and internal web apps (Work Gmail, Cloud9, VMock admin),
-  use `nook` MCP (see the `nook-browser` skill); `gmail` MCP is personal Gmail
-  only. For VMock UAT UI verification, use `qed-verify`. For user-shared
-  browser sessions, use T3 `preview_*`. Reserve Codex CLI computer use for
-  native desktop apps when browser tools do not apply; verify the child CLI's
-  authentication first (an authenticated T3 session does not imply an
-  authenticated CLI) and stop if auth fails.
-- If `preview_resize` rejects a preset, use `mode: "freeform"` with explicit
-  width and height, then check the viewport with `preview_evaluate`.
+- Before final handoff, settle the T3 helper and review threads this task
+  created once nothing in them is pending.
+- If a Grok Bot assistant started this thread, use the `grok-webhook` skill
+  when it finishes or blocks.
+- Web work: `nook` MCP for automation and internal web apps, `qed-verify` for
+  VMock UAT UI checks, T3 `preview_*` for browser sessions I share. The `gmail`
+  MCP is personal Gmail only; Work Gmail goes through `nook`.
 - Use the `slate` skill for every standalone HTML report, lesson, document,
-  visual artifact, or preview. Stage HTML locally only for upload, ask at the
-  external-write boundary unless the current request already authorizes
-  publishing, keep it private by default, and return the Slate URL. Fall back
-  to a local temp file only when Slate is unavailable, unauthenticated, or I
-  request local-only output. Project-owned website or application source stays
-  in its repository.
+  visual artifact, or preview. Website or application source stays in its repo.
 
 ## Failure modes
 
@@ -178,13 +120,9 @@ The file `~/.t3/thread-webhook.env` defines `GROK_WEBHOOK_URL` and `GROK_WEBHOOK
 - Never rebase, check out another branch, or cherry-pick in a worktree used
   by a running server or test run. Stop the run first, or use a separate
   worktree.
-- For remote process cleanup, identify explicit PIDs with `ss`, `lsof`, or a
-  verified `ps` listing and terminate only the intended processes. Avoid
-  `pkill -f` and `pgrep -f` patterns that can match the SSH command carrying
-  the cleanup itself.
-- For routine process diagnostics, request explicit safe columns
-  (`ps -o pid,ppid,etimes,pcpu,rss,comm`), scope to known PIDs when possible,
-  and omit `args` and environment columns: command lines can carry credentials.
+- Kill remote processes by explicit PID, never `pkill -f`, which can match your
+  own SSH command. Leave `args` and environment columns out of `ps` output:
+  command lines can carry credentials.
 
 ## Corrections
 
@@ -193,7 +131,8 @@ entirely. In order of value:
 
 1. Eliminate it through better architecture or choice of data structures.
 2. Turn it into a lint rule or test so CI catches it.
-3. Turn it into a skill or instruction rule.
+3. Turn it into a rule in the skill or repository it concerns. Add it to these
+   global instructions only when it applies to most sessions.
 4. Leave it for human review to catch (last resort).
 
 Built-in agent memory is off on purpose; never record a correction there.
@@ -211,17 +150,8 @@ Apply the highest rung in scope; otherwise name it in one line at the end.
   changes may need only a validation, render, or drift check.
 - Run the tests for what you changed, once. Run the full suite once at the end.
   Check further only for risky changes or bugs that are hard to reproduce.
-- When editors or verifiers work in parallel, give each the same validation
-  command and require its exit code in the handoff.
-- Before E2E, verify that required services respond on their ports and set a
-  fail-fast flag such as `--max-failures`.
-- For Moon downstream probes on shared hosts, use
-  `moon exec --ci true --on-failure bail` and verify that dev, E2E, and DB
-  tasks are excluded.
-- Run file-editing delegates in separate worktrees, including
-  `delegate_task` with `isolation: "worktree"`, or run them serially. Use
-  the same isolation for shared mutable runtimes such as a dev pod or DB
-  fixture, even when the checkouts are separate.
+- Run file-editing delegates in separate worktrees or serially, give them the
+  same validation command, and never let two share a dev pod or DB fixture.
 - Compare a test failure with the clean base before calling it a regression.
   Never use bare `git stash` across worktrees; use a WIP commit.
 - Never `any` in TypeScript unless there's truly no alternative.
@@ -282,24 +212,11 @@ Backend commands, tests, and dev data writes run in the pod only: no local
 another machine owns the deployment, move it with devdock instead.
 
 Keep API keys in a service's gitignored working `.env` after test runs; never
-strip them. `.env.example` lists names only, never values.
-Use `env-keys <file> [glob]` for names and `env-hosts <file>` for masked endpoints.
-Use `env-set <file> <KEY>` with `--replace-suffix <old> <new>` for routing edits,
-`--value <value>` for public values, or `--stdin` for a value from a secret source.
-For a DevSpace replica, run `devspace run sync_env` in its checkout.
+strip them. `.env.example` lists names only, never values. Read and edit dotenv
+files with `env-keys`, `env-hosts`, and `env-set`.
 
-Read-only DB profiles such as `live.read` cannot `CREATE TEMPORARY TABLE`;
-inline lists with `IN (...)` or `UNION ALL SELECT`.
-
-New frontend repos replacing legacy ones: jobs-ui (admin) is
-`career-service-ui`, dashboard (student) is `candidate-dashboard-ui` (staging
-and feature branches off `master`), employer-ui is `org-ui`. Shared
-`@vmockinc/*` packages live in `ui-support`, pinned by consumers at a git SHA;
-it has no `uat` branch, so compare from the pin in the consumer's `package.json`.
-Employer, org, CRM, and branding backend work is in `acs-org-management`; jobs
-in `acs-jobs-management`. For AWS Cloud9 Copilot env updates and staging
-deploys, use the `cloud9-copilot-ops` skill (`./update-env.sh`, never raw
-`aws s3 cp`).
+Use the `vmock-dev` skill to pick the right VMock repo (several legacy frontends
+have replacements) and for dotenv, read-only DB, and test helper details.
 
 `.agents/scripts/` in some repos holds read-only debugging tools, each with
 `--help`. Check there before hand-writing an investigation. Globally
@@ -321,7 +238,9 @@ Live or shared state means data, infrastructure, feature flags, Jira comments,
 Slack messages, and someone else's branch. Requested code edits and their normal
 repository sync are not. Clean up test fixtures and feature flags after yourself.
 
-Before sending external email through Gmail or another mail connector, get explicit confirmation of the recipient, subject, and body or explicit authorization for that send, regardless of connector read-only or approval settings.
+Before sending external email, get my explicit confirmation of the recipient,
+subject, and body, or explicit authorization for that send, whatever the
+connector's approval settings.
 
 Live runtime edits are disposable. Record touched files, restore them before
 leaving, and rebuild any permanent fix locally from a clean baseline.

@@ -17,4 +17,4 @@ Handoff and interaction:
 - A delegated child's Nook connection closes with its thread and takes its tabs. Stage handoff tabs (captcha, final submit) from the parent thread, or return the URL and form answers for the parent to reopen.
 - `snapshot` -> act (`clickElement`/`fill`/`press`) -> `expect` (no sleeps). Use the vault. Never read back passwords, card details or one-time codes.
 
-Read [Reliable interaction patterns](references/operations.md) for overlay buttons, truncated snapshots, `uploadFile`, and office Wi-Fi TLS resets.
+Read [Reliable interaction patterns](references/operations.md) for overlay buttons, truncated snapshots, `uploadFile`, office Wi-Fi TLS resets, and job searches.
