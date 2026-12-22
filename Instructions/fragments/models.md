@@ -6,7 +6,7 @@ subagents when staying on the same provider and settings.
 
 | Model | Use it for |
 | --- | --- |
-| `gemini-4-neon` (Antigravity) | Strategy, architecture, synthesis, and discussion with me. Quota is tight, so never bulk work. |
+| `gemini-4-neon` (Antigravity) | Strongest strategist: strategy, architecture, synthesis, plan and diff reviews, and discussion with me. Use it freely. |
 | `claude-opus-5-6` | Default lead: execution, debugging, multi-step coding, visual input, delegating. |
 | `claude-fable-5-2` | Design, UX and taste, hard multi-file architecture, or when Opus stalls. Costs about twice Opus. |
 | `claude-sonnet-5-6` | Bounded implementation, research, and browser or tool tasks. |
@@ -20,5 +20,5 @@ subagents when staying on the same provider and settings.
 - When a cheaper model's output misses the bar, move to a stronger one without
   asking, on any provider. When a provider fails or is unavailable, say so
   instead of switching.
-- Gather facts and prototype with cheaper models before spending Fable, Astra,
-  or Neon turns.
+- Gather facts and prototype with cheaper models before spending Fable or
+  Astra turns.
