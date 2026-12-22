@@ -43,6 +43,8 @@
     "inbox-triage": {"profiles": ["mac-admin", "vmockbox-admin", "devbox-admin"]},
     "hindsight-triage": {"profiles": ["mac-admin"]},
     "sync-agent-config": {"profiles": ["mac-admin", "vmockbox-admin", "devbox-admin"]},
-    "merge-train": {"profiles": ["mac-admin", "vmockbox-admin", "devbox-admin"]}
+    "merge-train": {"profiles": ["mac-admin", "vmockbox-admin", "devbox-admin"]},
+    "grok-webhook": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]},
+    "vmock-dev": {"profiles": ["mac-admin", "devbox-admin", "vmockbox-admin", "devbox-agent"]}
   }
 }

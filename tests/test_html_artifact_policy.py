@@ -18,9 +18,11 @@ class HtmlArtifactPolicyTest(unittest.TestCase):
                 content = (SKILLS / name / "SKILL.md").read_text().lower()
                 self.assertIn("`slate` skill", content)
 
+    def test_global_instructions_route_html_through_slate(self):
+        self.assertIn("`slate` skill", BASE.read_text())
+
     def test_shared_delivery_contract_keeps_approval_privacy_and_fallback(self):
         contracts = {
-            "base": BASE.read_text().lower(),
             "slate": (SKILLS / "slate" / "SKILL.md").read_text().lower(),
             "architecture": (
                 SKILLS / "improve-codebase-architecture" / "SKILL.md"

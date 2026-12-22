@@ -129,7 +129,7 @@ pulling live edits back in. It runs fetch → plan → reconcile → preview →
 agents-config apply                    # full interactive apply
 agents-config plan                     # read-only drift report
 agents-config plan --json              # machine-readable matrix
-agents-config apply --only mcps        # or skills / instructions / memory
+agents-config apply --only mcps        # or skills / instructions / memory / settings
 agents-config apply --sync             # no prompts: canonical drift only
 ```
 
@@ -196,6 +196,17 @@ tests, skills, or instructions (the "Corrections" ladder in
 other key, and always overwrites drift there. Plan also lists leftover memory
 files (`~/.claude/projects/*/memory/`, `~/.codex/memories/`); apply never
 removes them. Run the `migrate-memories` skill to triage and archive them.
+
+## Client settings
+
+Apply also manages how clients load instruction files, and always overwrites
+drift there:
+
+- Claude Code gets `~/AGENTS.md` in `claudeMdExcludes`. Without it, the generic
+  file loads as a parent-directory project file next to `~/.claude/CLAUDE.md`,
+  which carries the same fragments.
+- Codex gets `project_doc_max_bytes` of at least 128 KiB, so large repository
+  `AGENTS.md` files load in full. A higher local value is kept.
 
 ## Instructions
 

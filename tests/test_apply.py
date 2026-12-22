@@ -245,6 +245,25 @@ class McpPlanTest(ApplyTestCase):
         self.assertTrue(saved["extra"])
         self.assertIn("remote", saved["mcpServers"])
 
+    def test_codex_rewrites_keep_one_managed_marker(self):
+        marker = "# Managed by ~/Agents/Config/scripts/apply.py"
+        path = self.write(".codex/config.toml", 'model = "m"\n')
+        live = {client: {} for client in self.apply.MCP_CLIENTS}
+        final = {client: {} for client in self.apply.MCP_CLIENTS}
+        final["codex"] = {"local": {"command": "node"}}
+        self.apply.write_mcp_configs(final, live, self.home, self.genmod, "20261221-000001")
+
+        # The Codex app appends its own tables after ours between runs.
+        path.write_text(path.read_text() + '\n[permissions.dev]\nextends = ":workspace"\n')
+        live["codex"] = dict(final["codex"])
+        final["codex"]["remote"] = {"url": "https://example.com/mcp"}
+        self.apply.write_mcp_configs(final, live, self.home, self.genmod, "20261221-000002")
+
+        content = path.read_text()
+        self.assertEqual(content.count(marker), 1)
+        self.assertLess(content.index("[permissions.dev]"), content.index(marker))
+        self.assertLess(content.index(marker), content.index("[mcp_servers.local]"))
+
     def test_t3_antigravity_mcp_links_existing_profiles_safely(self):
         canonical = self.write_json(
             ".gemini/config/mcp_config.json",
@@ -1339,6 +1358,35 @@ class SyncApplyTest(ApplyTestCase):
         self.assertTrue(cursor.read_text().endswith("local rule\n"))
         self.assertIn("skipped: instructions (modified in cursor): "
                       "live edited since last apply", result.stdout)
+
+
+class SettingsTest(ApplyTestCase):
+    def run_apply(self):
+        env = dict(os.environ, HOME=str(self.home))
+        return subprocess.run([
+            str(REPO / "scripts" / "agents-config"), "apply", "--only", "settings",
+            "--sync", "--profile", "mac-admin", "--home", str(self.home),
+            "--platform", "darwin",
+        ], cwd=REPO, env=env, check=True, capture_output=True, text=True)
+
+    def test_apply_updates_both_clients_once_and_keeps_other_settings(self):
+        self.write_json(".claude/settings.json", {"claudeMdExcludes": ["/other.md"]})
+        self.write(".codex/config.toml",
+                   'model = "m"\nproject_doc_max_bytes = 1\n\n[features]\nhooks = true\n')
+        self.run_apply()
+        self.assertEqual(self.apply.plan_settings(self.home), {})
+        self.assertIn("in sync", self.run_apply().stdout)
+        settings = json.loads((self.home / ".claude/settings.json").read_text())
+        self.assertEqual(settings, {
+            "claudeMdExcludes": ["/other.md", str(self.home / "AGENTS.md")]})
+        config = tomllib.loads((self.home / ".codex/config.toml").read_text())
+        self.assertEqual(config, {
+            "project_doc_max_bytes": self.apply.CODEX_DOC_MAX_BYTES,
+            "model": "m", "features": {"hooks": True}})
+
+    def test_higher_codex_limit_is_kept(self):
+        self.write(".codex/config.toml", "project_doc_max_bytes = 999999\n")
+        self.assertNotIn("codex", self.apply.plan_settings(self.home))
 
 
 class MemoryTest(ApplyTestCase):

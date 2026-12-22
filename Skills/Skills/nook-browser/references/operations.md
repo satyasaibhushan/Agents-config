@@ -8,3 +8,4 @@
 - **Gmail mutations revert on reload:** the content blocker can block `mail.google.com/generate_204`, so Gmail treats itself as offline and drops archives after the toast. Check `blocker_log`, then `set_blocking` off for `mail.google.com` and retry.
 - **Network first:** on office Wi-Fi, Greenhouse, Lever, iCIMS, and TurboHire can TLS-reset (`curl` exit 35, "network connection lost"). Check `network` and `console` and report a network block before blaming Nook or retrying.
 - **Cleanup:** close tabs you opened once done unless Sai asked to keep them or a hand-off is pending.
+- **Job searches:** when the search names an employer careers URL, recommend only roles from that source. Verify that each role appears in its current results and has an application control. Hidden save-job accessibility text is not vacancy status, so read closure text in context.
