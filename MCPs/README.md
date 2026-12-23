@@ -113,6 +113,13 @@ first start and reuses it; copy that value into `NOOK_MCP_TOKEN` in the private
 MCP env file. The server stays out of scope until the token file and the
 variable exist. Clients report it as failed whenever Nook is not running.
 
+## Mural
+
+The `mural` server is built into the Mural app, on `mac-admin` only. It listens
+on `127.0.0.1:7327` while Mural is running and needs no token, because it
+answers only programs on the same Mac. The definition stays out of scope until
+`~/Applications/Mural.app` exists.
+
 ## JEV-MCP
 
 The `jev` server exposes a generic `decide` tool on `mac-admin`.

@@ -314,6 +314,20 @@
           "Authorization": "Bearer ${NOOK_MCP_TOKEN}"
         }
       }
+    },
+    "mural": {
+      "platforms": ["darwin"],
+      "clients": ["claude-code", "codex"],
+      "profiles": ["mac-admin"],
+      "security": "paints widgets on the owner's own screens through the Mural app on this Mac; widget code has no network, and it cannot read anything but the wall",
+      "requires": {
+        "paths": ["${HOME}/Applications/Mural.app"]
+      },
+      "setup": "in ~/Code/Personal/Mural: npm install && npm run package -- --install, then open the app",
+      "config": {
+        "type": "http",
+        "url": "http://127.0.0.1:7327/mcp"
+      }
     }
   }
 }

@@ -17,6 +17,12 @@ Agent space. With `logins` set to one of my spaces, the session cookies are
 copied from my real browser: never sign out, visit logout URLs, or revoke
 sessions there, because that signs me out too.
 
+When work will run longer than about 15 minutes, or leaves something I will
+want to check later, keep one `mural` widget on it: a stable id, updated when
+a fact I would notice changes, deleted when it stops being true. No widgets
+for short tasks, and none that repeat your reply. If Mural is not running,
+carry on without it.
+
 During desktop automation, if I switch to another window, stop reacquiring
 focus or reopening focus-sensitive launchers. Continue any independent
 background work and ask before resuming foreground UI actions.
