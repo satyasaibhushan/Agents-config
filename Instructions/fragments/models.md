@@ -16,6 +16,8 @@ subagents when staying on the same provider and settings.
 | `gpt-6.1-terra` (Codex) | High-volume repetitive tasks with airtight specs. |
 | `gpt-6-luna` (Codex) | Trivial extraction, formatting, or boilerplate. |
 
+- Before a large or multi-agent delegation, run `limits` (`--json` for scripts) to
+  see what is left on each provider.
 - Review plans and diffs with a different provider family from the author.
 - When a cheaper model's output misses the bar, move to a stronger one without
   asking, on any provider. When a provider fails or is unavailable, say so

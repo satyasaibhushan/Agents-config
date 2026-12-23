@@ -85,6 +85,7 @@ def main():
     install(home, source, Path(os.environ.get('ZDOTDIR') or home))
     link_helpers(home / '.local/bin', source.parent / 'run-helper')
     link_helpers(home / '.local/bin', source.parent / 'env-helper', ENV_HELPERS)
+    link_helpers(home / '.local/bin', source.parent / 'limits', ('limits',))
 
 
 if __name__ == '__main__':

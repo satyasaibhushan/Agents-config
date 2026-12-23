@@ -1,0 +1,315 @@
+#!/usr/bin/env python3
+"""Show how much of each AI provider's usage limits is left."""
+
+import argparse
+import base64
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.request
+from zoneinfo import ZoneInfo
+
+
+TIMEOUT = 30
+T3 = Path.home() / '.t3'
+CURSOR_URL = 'https://api2.cursor.sh/aiserver.v1.DashboardService/GetCurrentPeriodUsage'
+
+
+class LimitsError(Exception):
+    pass
+
+
+def window_name(minutes):
+    if not minutes:
+        return 'current'
+    if minutes < 1440:
+        return f'{round(minutes / 60)}-hour'
+    return {1: 'daily', 7: 'weekly'}.get(round(minutes / 1440), 'monthly' if minutes >= 28 * 1440
+                                         else f'{round(minutes / 1440)}-day')
+
+
+def row(provider, window, left, resets_at=None):
+    return {'provider': provider, 'window': window, 'left_percent': round(max(0, min(100, left)), 1),
+            'resets_at': resets_at.astimezone().isoformat(timespec='seconds') if resets_at else None}
+
+
+def from_epoch(seconds):
+    return datetime.fromtimestamp(seconds, timezone.utc) if seconds else None
+
+
+def run(command, **options):
+    if not shutil.which(command[0]):
+        raise LimitsError(f'{Path(command[0]).name} is not installed')
+    # Provider output can carry account details, so failures report only the exit code.
+    result = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                            timeout=TIMEOUT, **options)
+    if result.returncode:
+        raise LimitsError(f'{Path(command[0]).name} exited with {result.returncode}')
+    return result.stdout
+
+
+def claude_reset(text, zone, now):
+    """The CLI prints no year, so take the one that puts the reset nearest to now."""
+    text = text.replace(' at ', ', ')
+    zone = ZoneInfo(zone)
+    for form in ('%Y %b %d, %I:%M%p', '%Y %b %d, %I%p'):
+        dates = []
+        for year in (now.year - 1, now.year, now.year + 1):
+            try:
+                dates.append(datetime.strptime(f'{year} {text}', form).replace(tzinfo=zone))
+            except ValueError:
+                pass
+        if dates:
+            return min(dates, key=lambda date: abs(date - now))
+    return None
+
+
+def parse_claude(text, now):
+    rows = []
+    for kind, scope, used, resets, zone in re.findall(
+            r'^Current (session|week)(?: \(([^)]+)\))?: ([\d.]+)% used(?:.*?resets (.+?) \(([^)]+)\))?',
+            text, re.M):
+        model = '' if scope in ('', 'all models') else f' ({scope})'
+        rows.append(row('Claude' + model, '5-hour' if kind == 'session' else 'weekly',
+                        100 - float(used), claude_reset(resets, zone, now) if resets else None))
+    if not rows:
+        raise LimitsError('claude /usage printed no limits')
+    return rows
+
+
+def claude():
+    text = run(['claude', '-p', '/usage', '--strict-mcp-config', '--no-session-persistence'],
+               cwd=tempfile.gettempdir())
+    return parse_claude(text, datetime.now(timezone.utc)), []
+
+
+def parse_codex(result):
+    rows = []
+    limits = result.get('rateLimitsByLimitId') or {'codex': result['rateLimits']}
+    for key, limit in limits.items():
+        name = 'Codex' if key == 'codex' else f"Codex ({limit.get('limitName') or key})"
+        for window in (limit.get('primary'), limit.get('secondary')):
+            if window:
+                rows.append(row(name, window_name(window.get('windowDurationMins')),
+                                100 - window['usedPercent'], from_epoch(window.get('resetsAt'))))
+    if not rows:
+        raise LimitsError('codex returned no limits')
+    notes = []
+    for credit in (result.get('rateLimitResetCredits') or {}).get('credits') or []:
+        if credit.get('status') == 'available':
+            expires = from_epoch(credit.get('expiresAt'))
+            notes.append('Codex: one free limit reset available'
+                         + (f', expires {local_time(expires)}' if expires else ''))
+    return rows, notes
+
+
+def codex():
+    if not shutil.which('codex'):
+        raise LimitsError('codex is not installed')
+    process = subprocess.Popen(['codex', 'app-server'], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.DEVNULL, text=True)
+    timer = threading.Timer(TIMEOUT, process.kill)
+    timer.start()
+    try:
+        for message in (
+            {'id': 1, 'method': 'initialize',
+             'params': {'clientInfo': {'name': 'limits', 'version': '1'}}},
+            {'method': 'initialized'},
+            {'id': 2, 'method': 'account/rateLimits/read'},
+        ):
+            process.stdin.write(json.dumps(message) + '\n')
+        process.stdin.flush()
+        for line in process.stdout:
+            reply = json.loads(line)
+            if reply.get('id') == 2:
+                if 'result' not in reply:
+                    raise LimitsError('codex refused the request, check codex login')
+                return parse_codex(reply['result'])
+        raise LimitsError('codex app-server closed without answering')
+    finally:
+        timer.cancel()
+        process.kill()
+        process.communicate()
+
+
+def parse_antigravity(name, text):
+    rows = []
+    for group in json.loads(text)['command']['data']['groups']:
+        pool = re.sub(r'\s+models$', '', group.get('name', ''), flags=re.I)
+        for bucket in group.get('buckets') or []:
+            if bucket.get('remaining_fraction') is None:
+                continue
+            resets = bucket.get('reset_time')
+            window = {'5h': '5-hour'}.get(bucket.get('window'), bucket.get('window') or 'current')
+            rows.append(row(f'{name} ({pool})' if pool else name, window,
+                            bucket['remaining_fraction'] * 100,
+                            datetime.fromisoformat(resets.replace('Z', '+00:00')) if resets else None))
+    if not rows:
+        raise LimitsError('antigravity returned no limits')
+    return rows
+
+
+def antigravity_accounts():
+    """T3 Code keeps each account's profile under the SHA-256 of its instance id."""
+    try:
+        settings = json.loads((T3 / 'userdata/settings.json').read_text())
+    except FileNotFoundError:
+        return []
+    accounts = []
+    for key, instance in settings.get('providerInstances', {}).items():
+        if instance.get('driver') == 'antigravity' and instance.get('enabled', True):
+            label = instance.get('displayName') or key
+            name = label if 'antigravity' in label.lower() else f'Antigravity {label}'
+            profile = T3 / 'userdata/providers/antigravity' / hashlib.sha256(key.encode()).hexdigest()
+            accounts.append((name, profile))
+    return accounts
+
+
+def antigravity(name, profile):
+    token = profile / 'antigravity-acp/antigravity-oauth-token'
+    if not token.exists():
+        raise LimitsError('not signed in through T3 Code')
+    active = next((T3 / 'tools/antigravity-acp').glob('*/active.json'), None)
+    if not active:
+        raise LimitsError('T3 Code has not installed the antigravity CLI')
+    binary = active.parent / 'versions' / json.loads(active.read_text())['releaseId'] / 'antigravity'
+    # A throwaway home keeps the CLI from touching the profile T3 Code is using.
+    with tempfile.TemporaryDirectory(prefix='limits-') as home:
+        config = Path(home) / '.gemini/antigravity-cli'
+        config.mkdir(parents=True)
+        copy = config / token.name
+        copy.touch(mode=0o600)
+        copy.write_bytes(token.read_bytes())
+        env = {**os.environ, 'HOME': home, 'USERPROFILE': home,
+               'AGY_CLI_FORCE_FILE_TOKEN_STORAGE': '1', 'AGY_ACP_FORCE_FILE_STORAGE': '1',
+               'AGY_CLI_DISABLE_AUTO_UPDATE': 'true',
+               'SSH_CONNECTION': os.environ.get('SSH_CONNECTION') or '127.0.0.1 0 127.0.0.1 0'}
+        text = run([str(binary), '--log-file', str(Path(home) / 'usage.out'), 'usage', '--json'],
+                   cwd=home, env=env)
+    return parse_antigravity(name, text), []
+
+
+def parse_cursor(data):
+    plan = data.get('planUsage') or {}
+    start, end = (int(data.get(key) or 0) / 1000 for key in ('billingCycleStart', 'billingCycleEnd'))
+    window = window_name((end - start) / 60 if start and end else None)
+    rows = [row(name, window, 100 - plan[key], from_epoch(end))
+            for name, key in (('Cursor', 'totalPercentUsed'), ('Cursor (API)', 'apiPercentUsed'))
+            if plan.get(key) is not None]
+    if not rows:
+        raise LimitsError('cursor returned no limits')
+    return rows
+
+
+def cursor_token():
+    if sys.platform == 'darwin':
+        result = subprocess.run(['security', 'find-generic-password', '-s', 'cursor-access-token', '-w'],
+                                capture_output=True, text=True, timeout=TIMEOUT)
+        token = result.stdout.strip()
+    else:
+        path = Path.home() / '.config/cursor/auth.json'
+        token = json.loads(path.read_text()).get('accessToken') if path.exists() else None
+    if not token:
+        raise LimitsError('not signed in, run agent login')
+    payload = token.split('.')[1]
+    claims = json.loads(base64.urlsafe_b64decode(payload + '=' * (-len(payload) % 4)))
+    if claims.get('exp', time.time() + 1) <= time.time():
+        raise LimitsError('login expired, run agent login')
+    return token
+
+
+def cursor():
+    request = urllib.request.Request(CURSOR_URL, data=b'{}', headers={
+        'Authorization': 'Bearer ' + cursor_token(), 'Content-Type': 'application/json',
+        'Connect-Protocol-Version': '1', 'X-Cursor-Client-Type': 'cli'})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            return parse_cursor(json.load(response)), []
+    except urllib.error.HTTPError as error:
+        if error.code == 401:
+            raise LimitsError('login rejected, run agent login')
+        raise LimitsError(f'cursor answered HTTP {error.code}')
+
+
+def read(name, reader):
+    try:
+        rows, notes = reader()
+        return rows, notes, None
+    except LimitsError as error:
+        reason = str(error)
+    except subprocess.TimeoutExpired:
+        reason = f'timed out after {TIMEOUT}s'
+    except Exception as error:
+        # One provider changing its output must not hide the others.
+        reason = f'unexpected response ({type(error).__name__})'
+    return [], [], {'provider': name, 'error': reason}
+
+
+def collect():
+    readers = [('Claude', claude), ('Codex', codex)]
+    try:
+        accounts = antigravity_accounts()
+    except (OSError, ValueError, AttributeError):
+        accounts = []
+    if accounts:
+        readers += [(name, lambda name=name, profile=profile: antigravity(name, profile))
+                    for name, profile in accounts]
+    else:
+        readers.append(('Antigravity', lambda: antigravity('Antigravity', T3 / 'missing')))
+    readers.append(('Cursor', cursor))
+    with ThreadPoolExecutor(len(readers)) as pool:
+        results = list(pool.map(lambda item: read(*item), readers))
+    return {'checked_at': datetime.now().astimezone().isoformat(timespec='seconds'),
+            'limits': [limit for rows, _, _ in results for limit in rows],
+            'notes': [note for _, notes, _ in results for note in notes],
+            'errors': [error for _, _, error in results if error]}
+
+
+def local_time(date):
+    date = date.astimezone()
+    return f'{date:%a} {date.day} {date:%b}, {date:%I:%M %p}'.replace(', 0', ', ')
+
+
+def countdown(date, now):
+    minutes = max(0, int((date - now) / timedelta(minutes=1)))
+    if minutes >= 1440:
+        return f'{minutes // 1440}d {minutes % 1440 // 60}h'
+    return f'{minutes // 60}h {minutes % 60}m'
+
+
+def render(report):
+    now = datetime.fromisoformat(report['checked_at'])
+    table = [('PROVIDER', 'WINDOW', 'LEFT', 'RESETS')]
+    for limit in report['limits']:
+        resets = limit['resets_at'] and datetime.fromisoformat(limit['resets_at'])
+        table.append((limit['provider'], limit['window'], f"{limit['left_percent']:.0f}%",
+                      f'{local_time(resets)} (in {countdown(resets, now)})' if resets else '-'))
+    table += [(error['provider'], '-', '?', "couldn't read: " + error['error'])
+              for error in report['errors']]
+    widths = [max(len(line[column]) for line in table) for column in range(3)]
+    lines = [f'{a:<{widths[0]}}  {b:<{widths[1]}}  {c:>{widths[2]}}  {d}' for a, b, c, d in table]
+    return '\n'.join(lines + ([''] + report['notes'] if report['notes'] else []))
+
+
+def main():
+    parser = argparse.ArgumentParser(prog='limits', description=__doc__)
+    parser.add_argument('--json', action='store_true', help='print machine-readable output')
+    args = parser.parse_args()
+    report = collect()
+    print(json.dumps(report, indent=2) if args.json else render(report))
+    return 0 if report['limits'] else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

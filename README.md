@@ -89,6 +89,12 @@ links `git-reset-branch`, `git-pr`, and `git-uat` in `~/.local/bin` to
 same name. An existing regular file with one of those names is left alone.
 Interactive shells still use the functions directly.
 
+The installer also links `limits`, which prints what is left of the Claude,
+Codex, Antigravity, and Cursor usage limits (`limits --json` for scripts). It
+uses the logins already on the machine. Antigravity accounts and its CLI come
+from T3 Code's local folders. A provider it cannot read shows the reason
+instead of a number, without hiding the others.
+
 Edits and pulls take effect in new interactive shells. To reload an existing
 shell, source `Shell/shared.sh` from the checkout. Already running shells do
 not reload automatically. Shell hooks are installed separately from
