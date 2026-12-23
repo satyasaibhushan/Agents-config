@@ -84,7 +84,7 @@ def parse_claude(text, now):
         rows.append(row('Claude' + model, '5-hour' if kind == 'session' else 'weekly',
                         100 - float(used), claude_reset(resets, zone, now) if resets else None))
     if not rows:
-        raise LimitsError('claude /usage printed no limits')
+        raise LimitsError('no limits printed, check claude auth status')
     return rows
 
 
