@@ -19,6 +19,7 @@ subagents when staying on the same provider and settings.
 - Before a large or multi-agent delegation, run `limits` (`--json` for scripts) to
   see what is left on each provider.
 - Review plans and diffs with a different provider family from the author.
+  Cap review at three rounds and escalate unresolved material findings.
 - When a cheaper model's output misses the bar, move to a stronger one without
   asking, on any provider. When a provider fails or is unavailable, say so
   instead of switching.

@@ -8,6 +8,7 @@ description: Commit task work and open a primary or UAT pull request.
 Finish the requested work and isolate its diff. In T3 Code, `pull_request_*` (`pull_request_create` auto-links) takes precedence over `gh`.
 
 1. Commit only task changes. Check the branch for an existing PR and inspect commit messages for prohibited references or trailers.
+   On substantive PRs, get independent diff review from a different provider family and cap it at three rounds.
 2. Use a short imperative title. Prefix ticket work with the key.
 3. Lead with the problem in the user’s words. Explain what changed and give concrete test results.
 4. Personal repos target the primary branch on `origin`. For work repos, run `git-pr <primary>` and open from the fork into upstream. Stop if the helper is missing. Resolve clear conflicts, preserve upstream work and rerun checks. Ask about product or ownership conflicts.
