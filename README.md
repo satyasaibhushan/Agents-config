@@ -205,12 +205,16 @@ removes them. Run the `migrate-memories` skill to triage and archive them.
 
 ## Client settings
 
-Apply also manages how clients load instruction files, and always overwrites
-drift there:
+Apply also manages client policy settings for instruction loading and history
+retention, and always overwrites drift there:
 
 - Claude Code gets `~/AGENTS.md` in `claudeMdExcludes`. Without it, the generic
   file loads as a parent-directory project file next to `~/.claude/CLAUDE.md`,
   which carries the same fragments.
+- Claude Code gets `cleanupPeriodDays` of at least `3650` (~10 years) so local
+  session transcripts are not pruned at the 30-day default. A higher local value
+  is kept. (Codex already retains compressed session rollouts indefinitely by
+  default.)
 - Codex gets `project_doc_max_bytes` of at least 128 KiB, so large repository
   `AGENTS.md` files load in full. A higher local value is kept.
 

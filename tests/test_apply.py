@@ -1378,11 +1378,35 @@ class SettingsTest(ApplyTestCase):
         self.assertIn("in sync", self.run_apply().stdout)
         settings = json.loads((self.home / ".claude/settings.json").read_text())
         self.assertEqual(settings, {
-            "claudeMdExcludes": ["/other.md", str(self.home / "AGENTS.md")]})
+            "claudeMdExcludes": ["/other.md", str(self.home / "AGENTS.md")],
+            "cleanupPeriodDays": self.apply.CLAUDE_CLEANUP_PERIOD_DAYS,
+        })
         config = tomllib.loads((self.home / ".codex/config.toml").read_text())
         self.assertEqual(config, {
             "project_doc_max_bytes": self.apply.CODEX_DOC_MAX_BYTES,
             "model": "m", "features": {"hooks": True}})
+
+    def test_claude_cleanup_period_keeps_higher_value_and_avoids_duplicate_exclude(self):
+        exclude = str(self.home / "AGENTS.md")
+        self.write_json(".claude/settings.json", {
+            "claudeMdExcludes": [exclude],
+            "cleanupPeriodDays": 99999,
+        })
+        self.assertNotIn("claude-code", self.apply.plan_settings(self.home))
+
+        for bad in (0, 30, True, "3650"):
+            with self.subTest(bad=bad):
+                self.write_json(".claude/settings.json", {
+                    "claudeMdExcludes": [exclude],
+                    "cleanupPeriodDays": bad,
+                })
+                self.assertIn("claude-code", self.apply.plan_settings(self.home))
+                self.run_apply()
+                settings = json.loads((self.home / ".claude/settings.json").read_text())
+                self.assertEqual(settings, {
+                    "claudeMdExcludes": [exclude],
+                    "cleanupPeriodDays": self.apply.CLAUDE_CLEANUP_PERIOD_DAYS,
+                })
 
     def test_higher_codex_limit_is_kept(self):
         self.write(".codex/config.toml", "project_doc_max_bytes = 999999\n")

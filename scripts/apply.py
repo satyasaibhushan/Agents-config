@@ -2083,12 +2083,18 @@ def write_memory_off(drift, stamp, home):
 
 # ---------------------------------------------------------------- settings
 
-# How each client loads instruction files. Like memory, this is policy rather
-# than a reconcile choice, so drift is always overwritten.
+# Managed client policy settings (instruction loading and history retention).
+# Like memory, this is policy rather than a reconcile choice, so drift is
+# always overwritten.
 
 # Codex stops adding AGENTS.md files at this combined size. Its 32 KiB default
 # is smaller than the largest work repo files, which end with security rules.
 CODEX_DOC_MAX_BYTES = 128 * 1024
+
+# Claude Code prunes local session transcripts after 30 days by default.
+# Keep ~10 years (its documented long-retention value; 0 disables persistence
+# instead of disabling cleanup). A higher local value is kept.
+CLAUDE_CLEANUP_PERIOD_DAYS = 3650
 
 
 def duplicate_instruction_file(home):
@@ -2097,13 +2103,20 @@ def duplicate_instruction_file(home):
     return str(home / "AGENTS.md")
 
 
+def claude_needs_cleanup_period(settings):
+    days = settings.get("cleanupPeriodDays")
+    return (not isinstance(days, int) or isinstance(days, bool)
+            or days < CLAUDE_CLEANUP_PERIOD_DAYS)
+
+
 def plan_settings(home):
-    """-> {client: path} for each client missing its instruction-loading setting."""
+    """-> {client: path} for each client missing a managed client setting."""
     paths = memory_paths(home)
     drift = {}
     claude = paths["claude-code"]
     settings = json.loads(claude.read_text()) if claude.exists() else {}
-    if duplicate_instruction_file(home) not in settings.get("claudeMdExcludes", []):
+    if (duplicate_instruction_file(home) not in settings.get("claudeMdExcludes", [])
+            or claude_needs_cleanup_period(settings)):
         drift["claude-code"] = claude
     codex = paths["codex"]
     config = tomllib.loads(codex.read_text()) if codex.exists() else {}
@@ -2125,7 +2138,7 @@ def codex_doc_limit(content):
 def print_settings_plan(drift):
     print(f"\nSETTINGS PLAN — {len(drift)} client(s) to update")
     for client, path in drift.items():
-        print(f"  {client}: instruction loading ({path})")
+        print(f"  {client}: client settings ({path})")
 
 
 def write_settings(drift, stamp, home):
@@ -2134,8 +2147,12 @@ def write_settings(drift, stamp, home):
         private_mkdir(path.parent)
         if client == "claude-code":
             settings = json.loads(path.read_text()) if path.exists() else {}
-            settings.setdefault("claudeMdExcludes", []).append(
-                duplicate_instruction_file(home))
+            exclude = duplicate_instruction_file(home)
+            excludes = settings.setdefault("claudeMdExcludes", [])
+            if exclude not in excludes:
+                excludes.append(exclude)
+            if claude_needs_cleanup_period(settings):
+                settings["cleanupPeriodDays"] = CLAUDE_CLEANUP_PERIOD_DAYS
             path.write_text(json.dumps(settings, indent=2) + "\n")
         else:
             content = codex_doc_limit(path.read_text() if path.exists() else "")
