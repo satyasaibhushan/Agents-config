@@ -1,5 +1,7 @@
 ## Write the claims
 
+Name the concrete data and one observable outcome per claim. Use fresh values every time a claim creates data. Reuse the wording of a known route for the same flow so QED can match it when the email or numbers change.
+
 Write `claims.json` (an array) in a scratch directory:
 
 ```json
