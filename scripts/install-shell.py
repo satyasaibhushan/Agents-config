@@ -86,6 +86,7 @@ def main():
     link_helpers(home / '.local/bin', source.parent / 'run-helper')
     link_helpers(home / '.local/bin', source.parent / 'env-helper', ENV_HELPERS)
     link_helpers(home / '.local/bin', source.parent / 'limits', ('limits',))
+    link_helpers(home / '.local/bin', source.parent / 'compute-run', ('compute-run',))
 
 
 if __name__ == '__main__':

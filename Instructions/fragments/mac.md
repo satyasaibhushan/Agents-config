@@ -20,3 +20,12 @@ sessions there, because that signs me out too.
 During desktop automation, if I switch to another window, stop reacquiring
 focus or reopening focus-sensitive launchers. Continue any independent
 background work and ask before resuming foreground UI actions.
+
+## Compute and shell commands
+
+On this 8-core Mac with 16 GiB of RAM, run one heavy build or full suite at a
+time, or up to two targeted suites with two workers each. Use `swift build -j 4`
+for Swift builds and cap Playwright at two workers. Serialize heavy jobs across
+worktrees with `compute-run` and defer heavy builds below 10 GiB free.
+
+Quote literal globs and query strings in non-interactive `zsh` commands.

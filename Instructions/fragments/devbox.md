@@ -9,3 +9,11 @@ Shared configuration lives at `/srv/Agents/Config`; workflows live at
 Both accounts use these same checkouts. `~/Agents/Config` and `~/Agents/Workflows`
 are compatibility links to them. Apply configuration with
 `/srv/Agents/Config/scripts/agents-config apply`.
+
+## Verification concurrency
+
+On this 6-core devbox, run one heavy build or full suite at a time, or up to
+two targeted suites with two workers each (`--test-concurrency=2`,
+`--maxWorkers=2`, or `playwright --workers=2`). Use `compute-run` to
+serialize heavy jobs across worktrees. Prefer background completion over
+foreground `sleep` or `tail -f` waits.

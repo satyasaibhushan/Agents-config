@@ -95,6 +95,15 @@ uses the logins already on the machine. Antigravity accounts and its CLI come
 from T3 Code's local folders. A provider it cannot read shows the reason
 instead of a number, without hiding the others.
 
+Use `compute-run -- command [args...]` to serialize heavy builds and full test
+suites across worktrees. The installer links it in `~/.local/bin`. It defaults
+to `${XDG_STATE_HOME:-$HOME/.local/state}/agents-config/compute.lock`. Use
+`--lock PATH` to share a different lock and `--timeout SEC` to change the
+300-second wait. A lock timeout exits with status 124. The command keeps its
+standard streams and exit status. The helper reports lock wait, command time,
+one-minute load, and free space on the working filesystem to stderr, with a
+warning below 10 GiB.
+
 Edits and pulls take effect in new interactive shells. To reload an existing
 shell, source `Shell/shared.sh` from the checkout. Already running shells do
 not reload automatically. Shell hooks are installed separately from

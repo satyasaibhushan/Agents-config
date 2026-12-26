@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 
 import pytest
 
@@ -115,6 +116,15 @@ def test_linked_helpers_run_shared_functions_without_interactive_shell(tmp_path)
                             env={**os.environ, 'PATH': str(bin_dir) + os.pathsep + os.environ['PATH']},
                             capture_output=True, text=True, check=True)
     assert result.stdout == 'pr:main'
+
+
+def test_installer_links_standalone_helpers(tmp_path):
+    subprocess.run([sys.executable, ROOT / 'scripts/install-shell.py'],
+                   env={**os.environ, 'HOME': str(tmp_path), 'ZDOTDIR': str(tmp_path)},
+                   capture_output=True, text=True, check=True)
+    for name in ('limits', 'compute-run'):
+        link = tmp_path / '.local/bin' / name
+        assert link.readlink() == ROOT / 'Shell' / name
 
 
 @pytest.mark.parametrize('shell', ['bash', 'zsh'])
