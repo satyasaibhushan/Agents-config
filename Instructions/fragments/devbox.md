@@ -16,4 +16,6 @@ On this 6-core devbox, run one heavy build or full suite at a time, or up to
 two targeted suites with two workers each (`--test-concurrency=2`,
 `--maxWorkers=2`, or `playwright --workers=2`). Use `compute-run` to
 serialize heavy jobs across worktrees. Prefer background completion over
-foreground `sleep` or `tail -f` waits.
+foreground `sleep` or `tail -f` waits. Put scratch worktrees, throwaway clones,
+and temporary package install caches under `/var/tmp` (SSD) instead of `/tmp`
+(16 GiB RAM tmpfs).
