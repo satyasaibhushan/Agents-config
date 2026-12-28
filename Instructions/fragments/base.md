@@ -191,6 +191,14 @@ Work repos (`~/Code/backend/`, `~/Code/frontend/`):
   Otherwise a short name.
 - Run `git-uat` for uat or `git-pr` for primary in a non-interactive shell
   so the browser stays closed. If missing, report it. Never improvise a push.
+- Never commit personal agent-sandbox workarounds or internal notes to a shared
+  work repo (`AGENTS.md` or docs); keep them in `Agents/Config` or
+  `~/Agents/Workflows/`.
+- If `lint-staged`'s whole-worktree backup fails only because sandbox
+  `denyRead` blocks Git from statting a protected path outside the staged files,
+  confirm there are no partially staged edits, run the repo's matching lint,
+  format, and commit-message checks on the staged files explicitly, then use
+  `git commit --no-verify` for that commit only.
 
 Personal repos (`~/Code/Personal/`): none of the above machinery. When starting
 new work, default to direct commits on `main` without a PR unless the repo's
