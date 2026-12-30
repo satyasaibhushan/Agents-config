@@ -315,6 +315,15 @@
         }
       }
     },
+    "perch": {
+      "platforms": ["darwin", "linux"],
+      "clients": ["cursor", "claude-code", "codex", "antigravity"],
+      "profiles": ["mac-admin", "devbox-admin"],
+      "security": "drives Ardia through the Perch service on this machine, or on the owner's other machine: reads pages, runs JavaScript in them, and opens and closes its own tabs in a labelled group or a hidden browser; LinkedIn is read and draft only",
+      "requires": {"paths": ["${HOME}/.local/bin/perch"]},
+      "setup": "in ~/Code/Personal/Perch: deploy/install.sh, then allow perch once in Ardia when it asks",
+      "config": {"type": "stdio", "command": "${HOME}/.local/bin/perch", "args": ["mcp"]}
+    },
     "mural": {
       "platforms": ["darwin"],
       "clients": ["claude-code", "codex"],

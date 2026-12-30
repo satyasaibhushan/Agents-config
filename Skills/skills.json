@@ -40,6 +40,7 @@
     "qed-verify": {"profiles": ["mac-admin"]},
     "cloud9-copilot-ops": {"profiles": ["mac-admin"]},
     "nook-browser": {"profiles": ["mac-admin"]},
+    "perch-browser": {"profiles": ["mac-admin", "devbox-admin"]},
     "inbox-triage": {"profiles": ["mac-admin", "devbox-admin"]},
     "hindsight-triage": {"profiles": ["mac-admin"]},
     "sync-agent-config": {"profiles": ["mac-admin", "devbox-admin"]},
