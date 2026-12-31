@@ -1,11 +1,11 @@
 ---
 name: perch-browser
-description: Automate web flows in Ardia on the Mac or devbox with Perch browser MCP.
+description: Automate web flows in Ardia with Perch browser MCP, only when asked for Ardia or Perch.
 ---
 
 # Perch browser
 
-Use `perch` MCP for web flows in Ardia on either machine. On the Mac, Nook stays the browser for authenticated flows until Sai has switched to Ardia.
+Sai is trying out Ardia. Use `perch` MCP only when Sai asks for Ardia or Perch in the task. Otherwise keep using the usual browser tools, `nook` included. If Perch fails, say so with the error instead of switching to Nook.
 
 Workspaces:
 - Pass a stable `workspace` on the first call and after a reconnect. Parallel workers: a distinct `tab` name in one workspace, or a workspace each. Close tabs when done.
